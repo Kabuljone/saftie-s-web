@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAFTAZ — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, confident esports streamer home — the hype of a stream overlay, tidy as a product.
+   IDEA: the page behaves like a stream overlay / broadcast HUD: LIVE badge, viewer counter, scoreboard rows.
+   PICTURE: the live player card with a glowing arena horizon, MLBB counter board as the working tool.
+   COLOUR and TYPE: night #0B0B12, surface #171722, violet #7654D9, mint #38D9A9, live red; Unbounded titles, Geist body.
+   LAYOUT: sticky HUD header, full-width bands, 1240px content, cards in grids that collapse to one column under 600px. */
+:root{color-scheme:dark;--bg:#0B0B12;--s1:#171722;--s2:#20202e;--line:#2a2a3a;--ink:#fff;--mut:#A1A1AA;--pri:#7654D9;--pri2:#9b82f0;--acc:#38D9A9;--red:#ef4444;--gold:#f5c451;--r:14px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Unbounded,Geist,system-ui,sans-serif;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,84px);line-height:1}
+h2{font-size:clamp(24px,3.2vw,34px);line-height:1.1}
+h3{font-size:16px;font-family:Geist,system-ui,sans-serif;font-weight:600}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(40px,5vw,72px) 0;border-top:1px solid #1c1c28}
+.muted{color:var(--mut)}
+.small{font-size:13px}
+.eyebrow{color:var(--acc);font-size:13px;font-weight:600;margin-bottom:8px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-weight:600;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#3a3a50}
+.btn.pri{background:var(--pri);border-color:var(--pri)}.btn.pri:hover{background:#6846cc}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#06261c}
+.btn.ghost{background:transparent}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--s1);font-size:14px;font-weight:500}
+.chip.on{background:var(--pri);border-color:var(--pri)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px;background:#ffffff14;color:#e4e4e7}
+.live{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none;color:#fff}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+/* header */
+header{position:sticky;top:0;z-index:20;background:#0B0B12e6;backdrop-filter:blur(12px);border-bottom:1px solid #1c1c28}
+.hd{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Unbounded,sans-serif;font-weight:800;font-size:19px;letter-spacing:.04em}
+nav.main{display:flex;gap:4px;flex:1}
+nav.main a{padding:8px 12px;border-radius:10px;text-decoration:none;color:#d4d4d8;font-size:15px;white-space:nowrap}
+nav.main a:hover{background:#ffffff0d}
+nav.main a.on{color:#fff;background:#ffffff12}
+.hd-r{display:flex;gap:10px;align-items:center;margin-left:auto}
+.burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s1)}
+.drawer{display:none}
+@media(max-width:1020px){nav.main{display:none}.burger{display:grid;place-items:center}
+.drawer.open{display:grid;gap:4px;padding:8px max(4vw,16px) 16px;border-top:1px solid #1c1c28}
+.drawer a{padding:12px;border-radius:10px;text-decoration:none;font-size:17px}.drawer a.on{background:#ffffff12}}
+.proto{background:linear-gradient(90deg,#7654D933,#38D9A922);font-size:13px;text-align:center;padding:7px 12px;color:#e4e4e7}
+/* hero */
+.hero{position:relative;padding:clamp(36px,6vw,80px) 0;background:radial-gradient(80% 90% at 85% 10%,#7654D93a,transparent 60%),radial-gradient(60% 60% at 10% 100%,#38D9A91c,transparent 60%)}
+.hero-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.stat b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(20px,2.4vw,28px)}
+.stat span{font-size:13px;color:var(--mut)}
+/* player */
+.player{border-radius:18px;overflow:hidden;border:1px solid #3a2f6a;background:var(--s1);box-shadow:0 30px 80px -30px #7654D9aa}
+.screen{position:relative;aspect-ratio:16/9;background:#0d0d18;overflow:hidden}
+.screen svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.screen .ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.play{align-self:center;width:72px;height:72px;border-radius:50%;border:0;background:#ffffffe6;color:var(--pri);display:grid;place-items:center;box-shadow:0 0 0 10px #ffffff26}
+.vc{background:#000a;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.pbar{padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.note{position:absolute;inset:auto 12px 12px 12px;background:#000c;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+/* video cards */
+.vcard{display:block;text-align:left;background:none;border:0;padding:0;width:100%}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;padding:10px;display:flex;flex-direction:column;justify-content:space-between}
+.thumb .t{font-family:Unbounded,sans-serif;font-size:13px;font-weight:700;line-height:1.15;text-transform:uppercase;max-width:85%;text-shadow:0 2px 10px #0006;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.thumb .d{position:absolute;right:8px;bottom:8px;background:#000b;font-size:12px;padding:2px 6px;border-radius:6px;font-weight:600}
+.vcard h3{margin:10px 0 2px;font-size:15px;line-height:1.35}
+.vcard:hover .thumb{outline:2px solid var(--pri2)}
+.hscroll{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
+/* tables / lists */
+.lb{display:grid}
+.lb .r{display:grid;grid-template-columns:44px 44px minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 4px;border-top:1px solid var(--line)}
+.lb .r:first-child{border-top:0}
+.lb .me{background:#7654D922;border-radius:10px}
+.rk{font-weight:700;text-align:center;color:var(--mut)}
+.rk.top{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:500;font-size:13px}
+.scroll{overflow-x:auto}
+/* giveaway */
+.gw-img{height:130px;border-radius:12px;margin:-4px -4px 16px;background:linear-gradient(120deg,#7654D9,#c25bd6 55%,#f5a25b);display:flex;align-items:end;padding:14px;font-family:Unbounded,sans-serif;font-weight:700;font-size:20px;position:relative;overflow:hidden}
+.gw-img.done{background:linear-gradient(120deg,#2b2b3d,#3d3557)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.kv div{background:var(--s2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut)}
+.kv b{display:block;color:#fff;font-size:15px}
+/* events */
+.ev{display:flex;gap:16px}
+.cal{flex:none;width:64px;border-radius:12px;background:linear-gradient(160deg,var(--pri),#4a2fb0);text-align:center;padding:8px 0}
+.cal small{font-size:11px;display:block;opacity:.85}
+.cal b{font-family:Unbounded,sans-serif;font-size:24px}
+.cal.alt{background:linear-gradient(160deg,#1fae86,#0f6f57)}
+/* game stats */
+.gs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;font-size:12px;color:var(--mut)}
+.gs b{display:block;color:#fff;font-size:15px}
+.bar{height:6px;border-radius:9px;background:#ffffff14;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--acc))}
+/* counter tool */
+.ct{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.picks{display:flex;gap:8px;flex-wrap:wrap;min-height:58px;padding:8px;border:1px dashed var(--line);border-radius:12px;align-items:center}
+.pick{display:inline-flex;align-items:center;gap:8px;padding:4px 6px 4px 4px;border-radius:999px;background:#ef444420;border:1px solid #ef444466;font-size:14px}
+.pick button{background:none;border:0;width:28px;height:28px;border-radius:50%;color:#fca5a5}
+.heroes{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;max-height:520px;overflow:auto;padding:2px}
+.hb{display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:12px;border:1px solid transparent;background:var(--s2);font-size:13px}
+.hb small{font-size:11px;color:var(--mut)}
+.hb:hover{border-color:#3a3a50}
+.hb.sel{border-color:var(--red);background:#ef44441a}
+.hav{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.sug{display:grid;grid-template-columns:28px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--s2)}
+.sug.best{border-color:var(--acc);background:#38D9A910}
+.score{font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.good{color:var(--acc);font-size:13px}.bad{color:#fca5a5;font-size:13px}
+input.in,select.in{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--s2);padding:0 14px;font-size:16px;width:100%}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:#000c;display:none;place-items:center;padding:16px}
+.modal.open{display:grid}
+.modal .box{width:min(860px,100%);background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#1f1f2e;border:1px solid var(--acc);padding:12px 18px;border-radius:12px;font-weight:500;display:none;max-width:calc(100% - 32px)}
+.toast.show{display:block}
+/* admin */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.tile b{font-family:Unbounded,sans-serif;font-size:26px;display:block;margin-top:6px}
+.spark{display:flex;align-items:end;gap:4px;height:120px}
+.spark i{flex:1;background:linear-gradient(180deg,var(--pri2),var(--pri));border-radius:4px 4px 0 0;min-height:4px}
+footer{border-top:1px solid #1c1c28;padding:40px 0 28px;margin-top:20px}
+.soc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.soc a{display:flex;gap:10px;align-items:center;padding:12px;border-radius:12px;background:var(--s2);border:1px solid var(--line);text-decoration:none;min-height:56px}
+.soc a small{display:block;color:var(--mut);font-size:12px}
+.empty{text-align:center;padding:36px 16px;color:var(--mut)}
+@media(max-width:1020px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.ct{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero-g,.g2{grid-template-columns:minmax(0,1fr)}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.hscroll{grid-auto-columns:minmax(240px,72%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.hscroll>*{scroll-snap-align:start}}
+@media(max-width:600px){.g3,.g4{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.soc{grid-template-columns:repeat(2,minmax(0,1fr))}.hd-r .btn.login .lbl{display:none}.hd-r .live{display:none}.kv{grid-template-columns:repeat(3,minmax(0,1fr))}table{font-size:13px}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="proto">Prototype · Бүх өгөгдөл жишээ (demo). Бодит сайт YouTube/Twitch, Google/Discord-той холбогдоно.</div>
+<header>
+  <div class="wrap hd">
+    <a class="logo" href="#home" aria-label="SAFTAZ нүүр">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b82f0"/><stop offset="1" stop-color="#38D9A9"/></linearGradient></defs><path d="M16 2l12 7v14l-12 7-12-7V9z" fill="none" stroke="url(#lg)" stroke-width="2.4"/><path d="M18 8l-7 10h5l-2 7 7-10h-5z" fill="url(#lg)"/></svg>
+      SAFTAZ
+    </a>
+    <nav class="main" id="nav"></nav>
+    <div class="hd-r">
+      <a class="live" href="#live"><i></i>LIVE</a>
+      <a class="btn pri login" id="authBtn" href="#login"></a>
+      <button class="burger" id="burger" aria-label="Цэс нээх" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <div class="drawer" id="drawer"></div>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <div class="wrap">
+    <div class="grid g3">
+      <div><div class="logo" style="margin-bottom:12px">SAFTAZ</div><p class="muted small" style="margin:0;max-width:340px">Mobile Legends стример. LIVE дамжуулалт, highlight видео, MLBB counter tool, community leaderboard болон giveaway нэг дор.</p></div>
+      <div id="fnav" class="grid small" style="gap:6px"></div>
+      <div class="small"><div class="eyebrow">Хамтран ажиллах</div><p class="muted" style="margin:0 0 6px">Sponsorship, хамтын ажиллагааны санал:</p><b style="color:var(--acc)">business@saftaz.mn</b></div>
+    </div>
+    <p class="muted small" style="margin:32px 0 0">© SAFTAZ · Mobile Legends: Bang Bang нь Moonton-ий худалдааны тэмдэг. Энэ сайт албан ёсны холбоогүй.</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- demo data ---------- */
+const NOW = Date.now(), DAY = 864e5, HOUR = 36e5;
+const at = (d, h, m = 0) => { const x = new Date(NOW + d * DAY); x.setHours(h, m, 0, 0); return x; };
+const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.0', '') + 'K' : String(n);
+const fmtI = n => n.toLocaleString('en-US');
+const WD = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
+const fmtD = d => `${d.getMonth() + 1}-р сар ${d.getDate()}`;
+const fmtT = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+const ago = d => { const s = (NOW - d) / 1e3; if (s < 3600) return Math.max(1, s / 60 | 0) + ' мин өмнө'; if (s < 86400) return (s / 3600 | 0) + ' цагийн өмнө'; return (s / 86400 | 0) + ' өдрийн өмнө'; };
+const dur = s => { const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, ss = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GR = [['#7654D9', '#38D9A9'], ['#5b3fc4', '#c25bd6'], ['#e2557a', '#7654D9'], ['#c25bd6', '#f5a25b'], ['#2a7de1', '#38D9A9'], ['#7654D9', '#e2557a'], ['#1fae86', '#2a7de1'], ['#f5a25b', '#e2557a']];
+const hashI = s => [...s].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7);
+const grad = s => { const [a, b] = GR[hashI(s) % GR.length]; return `linear-gradient(135deg,${a},${b})`; };
+const av = (name, size = 36) => `<span class="av" style="width:${size}px;height:${size}px;background:${grad(name)}">${esc(name.replace(/[^A-Za-zА-Яа-яӨөҮү]/g, '').slice(0, 2).toUpperCase() || '?')}</span>`;
+const ico = {
+  yt: '<path d="M22 8.2a3 3 0 0 0-2.1-2.1C18 5.6 12 5.6 12 5.6s-6 0-7.9.5A3 3 0 0 0 2 8.2 31 31 0 0 0 1.6 12 31 31 0 0 0 2 15.8a3 3 0 0 0 2.1 2.1c1.9.5 7.9.5 7.9.5s6 0 7.9-.5a3 3 0 0 0 2.1-2.1c.3-1.2.4-2.5.4-3.8s-.1-2.6-.4-3.8zM10 15V9l5.2 3z" fill="currentColor"/>',
+  tw: '<path d="M4 3 3 6.5V19h4v2h2.5l2-2h3L19 14.5V3zm13 10.5L14.5 16H11l-2 2v-2H6V5h11z M15 7.5h-2v4.5h2zm-4.5 0h-2v4.5h2z" fill="currentColor"/>',
+  fb: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5z" fill="currentColor"/>',
+  ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/>',
+  tt: '<path d="M16.5 3c.3 2.2 1.7 3.7 4 3.9v3.3a7.5 7.5 0 0 1-4-1.2v6.3A6.2 6.2 0 1 1 10.3 9v3.4a2.9 2.9 0 1 0 2.9 2.9V3z" fill="currentColor"/>',
+  dc: '<path d="M19.5 5.5A17 17 0 0 0 15.3 4l-.5 1a15 15 0 0 0-5.6 0l-.5-1a17 17 0 0 0-4.2 1.5C1.9 9.6 1.2 13.6 1.5 17.5A17 17 0 0 0 6.7 20l1.1-1.7a11 11 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 11 0l.4.3-1.7.8 1.1 1.7a17 17 0 0 0 5.2-2.5c.4-4.6-.7-8.5-3-12zM8.7 15.1c-1 0-1.9-1-1.9-2.1S7.6 11 8.7 11s1.9 1 1.9 2.1-.8 2-1.9 2zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2-1.9 2z" fill="currentColor"/>',
+  g: '<path d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z" fill="#4285F4"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z" fill="#34A853"/><path d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z" fill="#FBBC05"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z" fill="#EA4335"/>'
+};
+const svg = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg>`;
+
+const socials = [['yt', 'YouTube', '@saftaz'], ['tw', 'Twitch', 'saftaz'], ['fb', 'Facebook', 'Saftaz Gaming'], ['ig', 'Instagram', '@saftaz'], ['tt', 'TikTok', '@saftaz'], ['dc', 'Discord', 'SAFTAZ Community']];
+const stream = { title: 'Mythic Glory руу! Ranked jungle grind | !giveaway', viewers: { youtube: 1284, twitch: 312 }, started: NOW - 2 * HOUR - 14 * 6e4 };
+const schedule = [['Ranked grind — Mythic Glory push', 1, 20, 'youtube'], ['Viewer custom match + giveaway', 2, 21, 'twitch'], ['Jungle hero guide: Ling & Fanny', 3, 19, 'youtube'], ['Squad night with community', 5, 21, 'twitch'], ['Weekend marathon (8 цаг)', 6, 14, 'youtube']].map(([t, d, h, p]) => ({ t, at: at(d, h), p }));
+const history = ['Solo rank to Mythic — 12 win streak', 'M-Series watch party', 'Community tournament finals', 'New hero first look', 'Late night ranked', 'Tips & tricks Q&A'].map((t, i) => ({ t, at: at(-(i + 1), 20), v: 900 + (i * 397) % 1600, p: i % 3 === 2 ? 'twitch' : 'youtube', len: 3.5 * 3600 }));
+const CAT = { HIGHLIGHT: 'Highlight', GUIDE: 'Заавар', VOD: 'Бүтэн стрийм', CLIP: 'Клип' };
+const videos = [['Ling 1v5 pentakill — Mythic Glory', 'HIGHLIGHT', 184, 82400], ['Fanny cable хийх 5 алхам (анхан шат)', 'GUIDE', 742, 41200], ['Lord steal хийгээд тоглолт эргүүлсэн нь', 'HIGHLIGHT', 96, 63900], ['Ranked marathon — 8 цагийн бүтэн стрийм', 'VOD', 28840, 12300], ['Jungle rotation: эхний 3 минутад юу хийх вэ', 'GUIDE', 615, 37800], ['Энэ savage-ийг харсан уу?!', 'CLIP', 42, 128000], ['Community custom match — finals', 'VOD', 9720, 8450], ['Top 10 play of the month', 'HIGHLIGHT', 512, 54100], ['Emblem & build тохиргоо 2026', 'GUIDE', 820, 29600], ['Retri battle — хэн нь хожих вэ', 'CLIP', 37, 71300], ['Yi Sun-shin rank гаргах заавар', 'GUIDE', 698, 18900], ['Squad night: 5 stack ranked', 'VOD', 14200, 6780], ['Fail compilation', 'CLIP', 211, 95200], ['Comeback 12K gold-ийн зөрүүнээс', 'HIGHLIGHT', 302, 47000]].map(([t, c, d, v], i) => ({ id: 'v' + i, t, c, d, v, at: at(-(i * 3 + 1), 18) }));
+const games = [['Mobile Legends: Bang Bang', 'Jungle / Assassin', 'Mythic Glory', 67.4, 3412], ['Honor of Kings', 'Jungle', 'Grandmaster', 58.1, 286], ['PUBG Mobile', 'Fragger', 'Ace', 21.3, 540]];
+const mains = [['Ling', 812, 71.2], ['Fanny', 644, 66.8], ['Lancelot', 402, 63.5], ['Hayabusa', 377, 64.1]];
+const names = ['TemuujinMLBB', 'NomioGG', 'Khulan_Mage', 'BatBold99', 'Anu.Marksman', 'Tsogoo_Tank', 'Enkhjin', 'Dulguun_X', 'Sarnai', 'OyunErdene', 'GanzoSavage', 'Munkhuu', 'Bilguun.Jg', 'Zola', 'Tushig7', 'Erdenebat', 'Misheel', 'Amaraa_Support', 'Byambaa', 'Nandin', 'Uuganbayar', 'Solongo', 'Orgil', 'Tuvshin', 'Maralaa', 'Javkhlan', 'Gerelee', 'Ochiroo', 'Battulga', 'Khongor', 'Naraa', 'Dashka'];
+const board = names.map((n, i) => ({ n, pts: Math.round(48500 * Math.pow(.92, i)) + (i * 37) % 50 }));
+const giveaways = [
+  { id: 'g1', t: '2,000 Diamond Giveaway', prize: '3 × 2,000 Diamond', desc: 'LIVE үзэж оноо цуглуулаад оролцоорой. 3 азтан тус бүр 2,000 diamond авна.', st: 'OPEN', cost: 500, ends: at(3, 21), wc: 3, entries: 1246, winners: [] },
+  { id: 'g2', t: 'Starlight Member — 1 сар', prize: '5 × Starlight Member', desc: 'Discord дээр идэвхтэй байгаа гишүүдэд зориулсан тусгай giveaway.', st: 'OPEN', cost: 1000, ends: at(6, 21), wc: 5, entries: 418, winners: [] },
+  { id: 'g3', t: 'Gaming headset giveaway', prize: 'Gaming headset', desc: '10K subscriber-ийн баярын giveaway.', st: 'DRAWN', cost: 0, ends: at(-12, 21), wc: 1, entries: 3902, winners: ['Enkhjin'] },
+  { id: 'g4', t: 'Collector skin giveaway', prize: '2 × Collector skin', desc: 'Сарын шилдэг community гишүүдэд.', st: 'DRAWN', cost: 300, ends: at(-30, 21), wc: 2, entries: 2117, winners: ['Khulan_Mage', 'Tushig7'] }
+];
+const events = [
+  { t: 'Viewer custom match night', d: 'Үзэгчидтэй custom match тоглоно. Discord дээр бүртгүүлээрэй.', s: at(2, 21), e: at(2, 23, 30), loc: 'LIVE · YouTube' },
+  { t: 'SAFTAZ Community Cup #4', d: '5v5 community тэмцээн. 16 баг, double elimination. Шагналын сан 1,500,000₮.', s: at(9, 14), e: at(9, 22), loc: 'Online · Discord' },
+  { t: 'Fan meetup — Улаанбаатар', d: 'Community гишүүдтэйгээ биечлэн уулзах арга хэмжээ. Мерч, гарын үсэг, тоглолт.', s: at(24, 15), e: at(24, 19), loc: 'Улаанбаатар, gaming lounge' }
+];
+
+/* MLBB heroes: [slug, name, role, tip]; edges: a counters b */
+const H = [['tigreal', 'Tigreal', 'Tank', 'Implosion-оо backline руу ашиглаж, carry-г team fight-аас тасла.'], ['franco', 'Franco', 'Tank', 'Bush-д нуугдаж hook хий. Immobile marksman, mage-д хамгийн аюултай.'], ['khufra', 'Khufra', 'Tank', 'Bouncing Ball нь dash хийдэг hero-г зогсооно.'], ['atlas', 'Atlas', 'Tank', 'Ult-аа бүлэг дайсан дээр хадгал. Flicker + Fatal Links combo.'], ['johnson', 'Johnson', 'Tank', 'Mage-тэйгээ хамт машинаар роам хийж, carry-г тусгаарла.'], ['grock', 'Grock', 'Tank', 'Ханаар зугтах замыг хаа. Wall-climb хийдэг hero-д хүнд.'], ['akai', 'Akai', 'Tank', 'Ult-аараа дайсныг хана руу түлхэж, team-дээ хамтдаа барина.'], ['hylos', 'Hylos', 'Tank', 'Team-ээ хурдасгаж, assassin-уудыг slow-д оруул.'], ['belerick', 'Belerick', 'Tank', 'Burst damage хийдэг hero-ийн эсрэг taunt маш сайн.'],
+  ['chou', 'Chou', 'Fighter', 'Гол carry-г team-аас нь холдуул. Dash хийх hero-г kick хий.'], ['paquito', 'Paquito', 'Fighter', 'Passive stack-аа бэлдээд эхний damage-ээ marksman руу чиглүүл.'], ['yu-zhong', 'Yu Zhong', 'Fighter', 'Ult-аар backline руу орж, lifesteal-ээрээ удаан тэсвэрлэ.'], ['esmeralda', 'Esmeralda', 'Fighter', 'Mage-ийн shield-ийг шингээж авна.'], ['x-borg', 'X.Borg', 'Fighter', 'Удаан тулалдаанд true damage-ээ гарга.'], ['thamuz', 'Thamuz', 'Fighter', 'Tank, fighter-уудын эсрэг sustain damage.'], ['badang', 'Badang', 'Fighter', 'Marksman-ыг хана руу түлхээд combo хий.'],
+  ['ling', 'Ling', 'Assassin', 'Хана дээгүүр flank хийж immobile carry-г ал. Khufra, Chou-аас болгоомжил.'], ['fanny', 'Fanny', 'Assassin', 'Энерги менежмент хамгийн чухал. Хана ихтэй газарт тулалд.'], ['lancelot', 'Lancelot', 'Assassin', 'Invulnerability-гаар CC-г зайлсхий.'], ['hayabusa', 'Hayabusa', 'Assassin', 'Split push хийж, ганцаараа явсан carry-г ал.'], ['gusion', 'Gusion', 'Assassin', 'Mage, marksman-ийг нэг combo-оор устга.'], ['saber', 'Saber', 'Assassin', 'Ult нь squishy hero-г нэг дор устгана.'], ['karina', 'Karina', 'Assassin', 'Kill бүрээр ult cooldown шинэчлэгдэнэ.'], ['natalia', 'Natalia', 'Assassin', 'Bush-д нуугдаж silence хий.'],
+  ['kagura', 'Kagura', 'Mage', 'Шүхрээрээ dash хийдэг assassin-уудыг түлх.'], ['valentina', 'Valentina', 'Mage', 'Дайсны хамгийн аюултай ult-ыг хуулж ав.'], ['pharsa', 'Pharsa', 'Mage', 'Хол зайнаас poke хий.'], ['eudora', 'Eudora', 'Mage', 'Нэг stun + ult combo нь ямар ч assassin-ыг устгана.'], ['aurora', 'Aurora', 'Mage', 'Freeze нь dash hero-г зогсооно.'], ['lunox', 'Lunox', 'Mage', 'Chaos горимд tank-уудын shield-ийг penetrate хийнэ.'], ['xavier', 'Xavier', 'Mage', 'Маш хол зайтай ult — tank ойртохоос өмнө poke хий.'],
+  ['layla', 'Layla', 'Marksman', 'Хол range-тай ч mobility байхгүй. Tank-ийнхаа ард байрлал.'], ['miya', 'Miya', 'Marksman', 'Attack speed-ээр tank-уудыг хайлуулна.'], ['beatrix', 'Beatrix', 'Marksman', 'Буугаа нөхцөл байдалд тааруулж соль.'], ['wanwan', 'Wanwan', 'Marksman', 'Weakness цэгүүдийг нээгээд ult.'], ['karrie', 'Karrie', 'Marksman', 'True damage — tank-heavy team-ийн эсрэг сонго.'], ['claude', 'Claude', 'Marksman', 'Dexter-тэйгээ teleport хийж support-уудыг тасла.'], ['brody', 'Brody', 'Marksman', 'Early game-д хүчтэй poke.'], ['granger', 'Granger', 'Marksman', 'Burst damage-тэй marksman.'],
+  ['angela', 'Angela', 'Support', 'Ult-аар carry дээрээ наалдаж shield өг.'], ['estes', 'Estes', 'Support', 'Poke damage-ийг heal-ээрээ нөхнө.'], ['rafaela', 'Rafaela', 'Support', 'Stun, team-ийн хурд. Invisible hero-г олно.'], ['mathilda', 'Mathilda', 'Support', 'Ult-аар carry-гаа хамгаал.'], ['diggie', 'Diggie', 'Support', 'Ult нь бүх CC-г цэвэрлэнэ.'], ['floryn', 'Floryn', 'Support', 'Global heal ult.']
+].map(([slug, name, role, tip]) => ({ slug, name, role, tip, beats: new Set(), lose: new Set() }));
+const E = { khufra: 'fanny ling lancelot wanwan gusion hayabusa', franco: 'layla miya eudora pharsa', chou: 'fanny ling lancelot gusion karrie kagura', saber: 'fanny layla miya eudora pharsa', eudora: 'ling lancelot gusion hayabusa fanny natalia', kagura: 'fanny ling karina', natalia: 'layla miya pharsa estes angela', karrie: 'johnson grock tigreal khufra esmeralda thamuz hylos belerick', diggie: 'atlas tigreal franco johnson khufra', esmeralda: 'valentina eudora aurora kagura', thamuz: 'akai grock hylos', valentina: 'lunox kagura atlas', lunox: 'esmeralda tigreal hylos johnson', atlas: 'wanwan layla miya beatrix pharsa eudora', tigreal: 'layla miya eudora pharsa aurora', akai: 'lancelot gusion wanwan', johnson: 'layla miya pharsa', grock: 'fanny ling hayabusa', hylos: 'saber karina gusion', belerick: 'saber karina gusion chou', paquito: 'claude karrie beatrix', 'yu-zhong': 'chou paquito badang', 'x-borg': 'hylos estes belerick', badang: 'karrie claude granger', ling: 'pharsa layla miya beatrix granger brody', fanny: 'layla miya pharsa granger beatrix xavier', lancelot: 'layla miya karrie granger pharsa xavier', hayabusa: 'layla miya pharsa xavier beatrix estes', gusion: 'layla miya pharsa xavier aurora estes', karina: 'brody layla miya karrie mathilda', pharsa: 'tigreal khufra atlas franco', xavier: 'franco johnson tigreal', aurora: 'ling lancelot hayabusa', brody: 'chou yu-zhong paquito esmeralda', claude: 'angela estes mathilda', granger: 'khufra atlas franco', wanwan: 'johnson grock akai x-borg', beatrix: 'tigreal hylos akai', miya: 'hylos grock belerick tigreal', layla: 'estes rafaela', angela: 'saber natalia', estes: 'pharsa xavier', rafaela: 'natalia saber', mathilda: 'gusion ling paquito', floryn: 'saber karina' };
+const HB = Object.fromEntries(H.map(h => [h.slug, h]));
+for (const [a, list] of Object.entries(E)) for (const b of list.split(' ')) { HB[a].beats.add(b); HB[b].lose.add(a); }
+const ROLES = ['Tank', 'Fighter', 'Assassin', 'Mage', 'Marksman', 'Support'];
+
+/* ---------- state ---------- */
+const store = { get(k, d) { try { const v = localStorage.getItem('saftaz.' + k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('saftaz.' + k, JSON.stringify(v)); } catch {} } };
+const S = { user: store.get('user', null), entered: store.get('entered', []), points: store.get('points', 3450), tx: store.get('tx', [['LIVE үзсэн (2 цаг)', 120, at(0, 22)], ['Community Cup-д оролцсон', 300, at(-3, 18)], ['Өдрийн check-in', 50, at(-4, 9)], ['Шинээр бүртгүүлсний урамшуулал', 1000, at(-90, 12)]]), picks: [], role: 'all', q: '', vcat: 'all', vq: '', vpage: 1, lpage: 1, plat: 'youtube', playing: false, atab: 'dash', roles: {} };
+const save = () => { store.set('user', S.user); store.set('entered', S.entered); store.set('points', S.points); store.set('tx', S.tx); };
+const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); };
+
+/* ---------- shared blocks ---------- */
+const PAGES = [['home', 'Нүүр'], ['live', 'LIVE'], ['videos', 'Видео'], ['games', 'Gaming'], ['community', 'Community'], ['events', 'Giveaway & Эвент'], ['about', 'Тухай']];
+const head = (eb, title, sub, link) => `<div class="between"><div><div class="eyebrow">${eb}</div><h2>${title}</h2>${sub ? `<p class="muted" style="margin:8px 0 0">${sub}</p>` : ''}</div>${link ? `<a class="small muted" href="#${link[0]}">${link[1]} →</a>` : ''}</div>`;
+const pageHead = (eb, title, sub) => `<section class="hero" style="padding-bottom:40px"><div class="wrap"><div class="eyebrow">${eb}</div><h1 style="font-size:clamp(32px,5vw,56px)">${title}</h1><p class="muted" style="margin:12px 0 0;max-width:640px">${sub}</p></div></section>`;
+const scene = `<svg class="scene" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1238"/><stop offset=".55" stop-color="#4b2fa8"/><stop offset="1" stop-color="#38D9A9"/></linearGradient><radialGradient id="sun" cx=".5" cy=".62" r=".35"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#9b82f0" stop-opacity=".6"/><stop offset="1" stop-color="#7654D9" stop-opacity="0"/></radialGradient></defs><rect width="640" height="360" fill="url(#sky)"/><rect width="640" height="360" fill="url(#sun)"/><path d="M0 250 90 190 170 230 260 160 340 220 420 170 520 230 640 180V360H0z" fill="#120d26" opacity=".85"/><path d="M0 290 120 240 230 280 330 235 450 285 560 245 640 270V360H0z" fill="#0b0b12"/><g stroke="#38D9A9" stroke-opacity=".25">${Array.from({ length: 9 }, (_, i) => `<line x1="${i * 80}" y1="360" x2="320" y2="250"/>`).join('')}</g></svg>`;
+const player = (big) => {
+  const v = stream.viewers[S.plat];
+  return `<div class="player"><div class="screen">${scene}<div class="ov"><div class="row" style="justify-content:space-between"><span class="live"><i></i>LIVE</span><span class="vc">${fmtI(v)} үзэж байна</span></div>${S.playing ? '' : `<button class="play" data-act="play" aria-label="Тоглуулах"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>`}<div><div class="small" style="color:var(--acc);font-weight:600">Mobile Legends: Bang Bang</div><div style="font-weight:600;font-size:${big ? 19 : 16}px">${esc(stream.title)}</div></div></div>${S.playing ? `<div class="note"><b>Энд ${S.plat === 'youtube' ? 'YouTube' : 'Twitch'} player ажиллана.</b><br><span class="muted">Бодит сайт дээр стрийм шууд энэ хэсэгт тоглоно. Prototype-д гадны video embed хийх боломжгүй.</span></div>` : ''}</div>
+  <div class="pbar"><span class="small muted">Платформ:</span><div class="row" style="gap:6px">${['youtube', 'twitch'].map(p => `<button class="chip ${S.plat === p ? 'on' : ''}" data-plat="${p}">${svg(p === 'youtube' ? 'yt' : 'tw', 16)}${p === 'youtube' ? 'YouTube' : 'Twitch'} · ${fmtI(stream.viewers[p])}</button>`).join('')}</div></div></div>`;
+};
+const thumb = v => `<div class="thumb" style="background:${grad(v.t)}"><span class="tag" style="align-self:start;background:#0007">${CAT[v.c]}</span><span class="t">${esc(v.t)}</span><span class="d">${dur(v.d)}</span></div>`;
+const vcard = v => `<button class="vcard" data-video="${v.id}">${thumb(v)}<h3>${esc(v.t)}</h3><div class="small muted">${fmtN(v.v)} үзэлт · ${ago(v.at)}</div></button>`;
+const lbRows = (rows, start) => rows.map((r, i) => { const rank = start + i + 1; return `<div class="r ${S.user && r.n === S.user.name ? 'me' : ''}"><span class="rk ${rank <= 3 ? 'top' : ''}">${rank <= 3 ? '♛' : rank}</span>${av(r.n)}<span style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.n)}</span><span class="num"><b style="color:var(--acc)">${fmtI(r.pts)}</b> <span class="small muted">оноо</span></span></div>`; }).join('');
+const gwCard = g => {
+  const done = g.st === 'DRAWN', inn = S.entered.includes(g.id);
+  return `<article class="card"><div class="gw-img ${done ? 'done' : ''}"><span class="tag" style="position:absolute;top:12px;left:12px;background:${done ? '#ffffff22' : '#38D9A9'};color:${done ? '#fff' : '#06261c'}">${done ? 'Азтан тодорсон' : 'Нээлттэй'}</span>${esc(g.prize)}</div><h3 style="font-size:18px">${esc(g.t)}</h3><p class="muted small" style="margin:6px 0 0">${esc(g.desc)}</p><div class="kv"><div>Оноо<b>${g.cost ? fmtI(g.cost) : 'Үнэгүй'}</b></div><div>Оролцогч<b>${fmtI(g.entries + (inn ? 1 : 0))}</b></div><div>Азтан<b>${g.wc}</b></div></div>
+  ${done ? `<div class="small muted" style="margin-bottom:8px">Азтангууд:</div><div class="row">${g.winners.map(w => `<span class="row" style="gap:8px">${av(w, 28)}<b>${esc(w)}</b></span>`).join('')}</div>` : `<div class="small muted" style="margin-bottom:12px">Дуусах: ${WD[g.ends.getDay()]}, ${fmtD(g.ends)} · ${fmtT(g.ends)}</div><button class="btn ${inn ? '' : 'pri'}" style="width:100%" data-enter="${g.id}" ${inn ? 'disabled' : ''}>${inn ? '✓ Та оролцож байна' : S.user ? `Оролцох (−${fmtI(g.cost)} оноо)` : 'Оролцохын тулд нэвтрэх'}</button>`}</article>`;
+};
+const evCard = (e, i) => `<article class="card ev"><div class="cal ${i % 2 ? 'alt' : ''}"><small>${e.s.getMonth() + 1}-Р САР</small><b>${e.s.getDate()}</b></div><div><h3>${esc(e.t)}</h3><p class="muted small" style="margin:4px 0 8px">${esc(e.d)}</p><div class="small muted">${WD[e.s.getDay()]}, ${fmtT(e.s)}–${fmtT(e.e)} · ${esc(e.loc)}</div></div></article>`;
+const gameCards = () => games.map(([n, role, rank, wr, m]) => `<article class="card"><div class="row"><span class="hav" style="background:${grad(n)}">${n[0]}</span><div><h3>${n}</h3><div class="small muted">${role}</div></div></div><div class="gs"><div>Rank<b>${rank}</b></div><div>Win rate<b style="color:var(--acc)">${wr}%</b></div><div>Match<b>${fmtI(m)}</b></div></div><div class="bar"><i style="width:${wr}%"></i></div></article>`).join('');
+const socialGrid = () => `<div class="soc">${socials.map(([k, n, h]) => `<a href="#about">${svg(k)}<span><b>${n}</b><small>${h}</small></span></a>`).join('')}</div>`;
+
+/* ---------- pages ---------- */
+const P = {};
+P.home = () => `
+<section class="hero"><div class="wrap hero-g">
+  <div><div class="row" style="margin-bottom:18px"><span class="live"><i></i>LIVE · ${fmtI(stream.viewers.youtube)} үзэж байна</span><span class="small muted">MLBB · Mythic Glory</span></div>
+  <h1 style="background:linear-gradient(90deg,#fff 30%,#b8a6ff 70%,#38D9A9);-webkit-background-clip:text;background-clip:text;color:transparent">SAFTAZ</h1>
+  <p style="font-size:clamp(17px,1.6vw,20px);color:#d4d4d8;max-width:520px;margin:18px 0 26px">Mobile Legends стрийм, highlight, заавар болон community — бүгд нэг дор. Хамт тоглоё, хамт өсье.</p>
+  <div class="row"><a class="btn pri" href="#live">▶ LIVE үзэх</a><a class="btn" href="#community">Community-д нэгдэх</a></div>
+  <div class="stats">${[['48.2K', 'Followers'], ['31.5K', 'Subscribers'], ['2.1K', 'Стримдсэн цаг'], ['6.8K', 'Community']].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('')}</div></div>
+  <div>${player(true)}</div>
+</div></section>
+<section class="band"><div class="wrap">${head('Media', 'Сүүлийн видео & Highlight', 'Стриймийн шилдэг мөчүүд, заавар, бүтэн VOD.', ['videos', 'Бүгдийг үзэх'])}<div class="grid g4">${videos.slice(0, 8).map(vcard).join('')}</div></div></section>
+<section class="band"><div class="wrap">${head('Community', 'Шилдэг үзэгчид & Giveaway', 'LIVE үзэж, эвентэд оролцож оноо цуглуул. Оноогоо giveaway-д ашиглаарай.')}
+  <div class="grid g2"><div class="card"><div class="between" style="margin-bottom:8px"><h3>Leaderboard — Top 5</h3><a class="small muted" href="#community">Бүтэн жагсаалт →</a></div><div class="lb">${lbRows(board.slice(0, 5), 0)}</div></div>${gwCard(giveaways[0])}</div></div></section>
+<section class="band"><div class="wrap">${head('Gaming', 'Тоглоомын статистик', 'Season-ий rank, win rate болон хамгийн их тоглодог hero-ууд.', ['games', 'Дэлгэрэнгүй'])}<div class="grid g3">${gameCards()}</div>
+  <div class="grid g2" style="margin-top:16px"><div class="card"><h3 style="margin-bottom:14px">MLBB main hero-ууд</h3><div class="grid" style="gap:12px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${mains.map(([n, m, w]) => `<div class="row" style="gap:10px"><span class="hav" style="background:${grad(n)}">${n[0]}</span><div><b>${n}</b><div class="small" style="color:var(--acc)">${w}% WR</div></div></div>`).join('')}</div></div>
+  <a class="card" href="#games" style="text-decoration:none;border-color:#3a2f6a;background:linear-gradient(135deg,#7654D92a,#171722)"><div class="eyebrow">Шинэ tool</div><h2 style="font-size:24px">MLBB Counter Tool</h2><p class="muted" style="margin:8px 0 12px">Дайсны draft-ийг оруулаад хамгийн тохирох counter hero-г секундэд ол.</p><b>Туршиж үзэх →</b></a></div></div></section>
+<section class="band"><div class="wrap">${head('Events', 'Удахгүй болох эвентүүд', '', ['events', 'Бүгдийг үзэх'])}<div class="grid g3">${events.map(evCard).join('')}</div></div></section>
+<section class="band"><div class="wrap"><div class="card grid g2" style="padding:clamp(20px,4vw,40px);align-items:center;background:linear-gradient(135deg,#7654D922,#171722 50%,#38D9A914)"><div><div class="eyebrow">Follow</div><h2>Хаана ч бай, хамт байя</h2><p class="muted">Шинэ видео, LIVE мэдэгдэл, giveaway-г хамгийн түрүүнд аваарай.</p></div>${socialGrid()}</div></div></section>`;
+
+P.live = () => `${pageHead('Live', 'Шууд дамжуулалт', 'YouTube болон Twitch дээр зэрэг цацдаг. LIVE төлөв 60 секунд тутам автоматаар шинэчлэгдэнэ.')}
+<section class="band" style="border:0;padding-top:0"><div class="wrap grid" style="grid-template-columns:minmax(0,1fr)">
+  ${player(true)}
+  <div class="grid g2" style="margin-top:8px"><div class="card"><h3 style="margin-bottom:12px">Стриймийн хуваарь</h3>${schedule.map(s => `<div class="row" style="padding:12px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><div style="width:78px;flex:none"><b>${WD[s.at.getDay()]}</b><div class="small muted">${fmtT(s.at)}</div></div><div style="flex:1">${esc(s.t)}<div class="small muted">${fmtD(s.at)}</div></div>${svg(s.p === 'youtube' ? 'yt' : 'tw', 18)}</div>`).join('')}</div>
+  <div class="card"><h3 style="margin-bottom:12px">Өмнөх стриймүүд</h3>${history.map(s => `<div class="row" style="padding:12px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><div style="flex:1">${esc(s.t)}<div class="small muted">${fmtD(s.at)} · 3:30 цаг</div></div><span class="num small">${fmtI(s.v)} үзэгч</span>${svg(s.p === 'youtube' ? 'yt' : 'tw', 18)}</div>`).join('')}</div></div>
+</div></section>`;
+
+P.videos = () => {
+  const list = videos.filter(v => (S.vcat === 'all' || v.c === S.vcat) && v.t.toLowerCase().includes(S.vq.toLowerCase()));
+  const per = 8, pages = Math.max(1, Math.ceil(list.length / per)); S.vpage = Math.min(S.vpage, pages);
+  return `${pageHead('Media', 'Видео & Highlight', 'Highlight, заавар, клип болон бүтэн стриймийн бичлэгүүд.')}
+<section class="band" style="border:0;padding-top:0"><div class="wrap"><div class="row" style="justify-content:space-between;margin-bottom:20px"><div class="row" style="gap:6px">${[['all', 'Бүгд'], ...Object.entries(CAT)].map(([k, l]) => `<button class="chip ${S.vcat === k ? 'on' : ''}" data-vcat="${k}">${l}</button>`).join('')}</div><label style="width:min(320px,100%)"><span class="muted small" style="display:none">Хайх</span><input class="in" id="vq" placeholder="Видео хайх…" value="${esc(S.vq)}" aria-label="Видео хайх"></label></div>
+  ${list.length ? `<div class="grid g4">${list.slice((S.vpage - 1) * per, S.vpage * per).map(vcard).join('')}</div>` : '<div class="empty card">Илэрц олдсонгүй. Өөр үгээр хайгаад үзээрэй.</div>'}
+  ${pages > 1 ? `<div class="row" style="justify-content:center;margin-top:24px">${Array.from({ length: pages }, (_, i) => `<button class="chip ${S.vpage === i + 1 ? 'on' : ''}" data-vpage="${i + 1}">${i + 1}</button>`).join('')}</div>` : ''}</div></section>`;
+};
+
+P.games = () => {
+  const picks = S.picks.map(s => HB[s]);
+  const pool = H.filter(h => (S.role === 'all' || h.role === S.role) && h.name.toLowerCase().includes(S.q.toLowerCase()));
+  const sugg = picks.length ? H.filter(h => !S.picks.includes(h.slug)).map(h => { const good = picks.filter(p => h.beats.has(p.slug)), bad = picks.filter(p => h.lose.has(p.slug)); return { h, good, bad, score: good.length * 2 - bad.length * 1.5 }; }).filter(x => x.score > 0).sort((a, b) => b.score - a.score || b.good.length - a.good.length).slice(0, 8) : [];
+  return `${pageHead('Gaming', 'Тоглоом & статистик', 'Rank, win rate болон MLBB draft-д туслах counter tool.')}
+<section class="band" style="border:0;padding-top:0"><div class="wrap"><div class="grid g3">${gameCards()}</div></div></section>
+<section class="band"><div class="wrap">${head('MLBB Counter Tool', 'Дайсны draft-д тохирох hero-г ол', `${H.length} hero-ийн counter өгөгдөл. Дайсны hero-уудыг сонгоход хэнийг сонгох нь хамгийн ашигтайг оноогоор эрэмбэлнэ.`)}
+<div class="ct">
+  <div class="card"><div class="between" style="margin-bottom:12px"><h3>1. Дайсны hero-уудыг сонго</h3><span class="small muted">${picks.length}/5</span></div>
+    <div class="picks">${picks.length ? picks.map(p => `<span class="pick"><span class="hav" style="width:28px;height:28px;border-radius:50%;font-size:11px;background:${grad(p.name)}">${p.name[0]}</span>${p.name}<button data-unpick="${p.slug}" aria-label="${p.name} хасах">✕</button></span>`).join('') + `<button class="chip" style="margin-left:auto" data-act="clear">Цэвэрлэх</button>` : '<span class="muted small" style="padding:0 8px">Доороос 5 хүртэл дайсны hero сонго</span>'}</div>
+    <div class="row" style="margin:14px 0"><input class="in" id="hq" placeholder="Hero хайх…" value="${esc(S.q)}" aria-label="Hero хайх" style="flex:1 1 180px;width:auto"><div class="row" style="gap:6px">${['all', ...ROLES].map(r => `<button class="chip ${S.role === r ? 'on' : ''}" data-role="${r}">${r === 'all' ? 'Бүгд' : r}</button>`).join('')}</div></div>
+    <div class="heroes">${pool.map(h => `<button class="hb ${S.picks.includes(h.slug) ? 'sel' : ''}" data-pick="${h.slug}" aria-pressed="${S.picks.includes(h.slug)}"><span class="hav" style="background:${grad(h.name)}">${h.name.split(/[ .]/).map(w => w[0]).join('').slice(0, 2)}</span>${h.name}<small>${h.role}</small></button>`).join('') || '<div class="empty">Hero олдсонгүй</div>'}</div></div>
+  <div class="card"><h3 style="margin-bottom:14px">2. Санал болгох counter</h3>
+    ${picks.length ? (sugg.length ? `<div class="grid" style="gap:10px">${sugg.map((x, i) => `<div class="sug ${i === 0 ? 'best' : ''}"><b class="muted" style="text-align:center">${i + 1}</b><span class="hav" style="background:${grad(x.h.name)}">${x.h.name[0]}</span><div><div class="row" style="gap:8px"><b>${x.h.name}</b><span class="tag">${x.h.role}</span></div><div class="good">Хүчтэй: ${x.good.map(g => g.name).join(', ')}</div>${x.bad.length ? `<div class="bad">Сул: ${x.bad.map(g => g.name).join(', ')}</div>` : ''}${i === 0 ? `<div class="small muted" style="margin-top:6px">${esc(x.h.tip)}</div>` : ''}</div><span class="score">+${x.score.toFixed(1)}</span></div>`).join('')}</div>` : '<div class="empty">Тодорхой counter олдсонгүй — өөр hero нэмж үзээрэй.</div>')
+      + `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><div class="small muted" style="margin-bottom:6px">Дайсны hero-уудын тухай</div>${picks.map(p => `<p class="small" style="margin:4px 0"><b>${p.name}:</b> <span class="muted">${esc(p.tip)}</span></p>`).join('')}</div>`
+      : '<div class="empty"><div style="font-size:15px;color:#fff;margin-bottom:6px">Дайсны hero сонгоогүй байна</div>Жишээ нь Ling, Fanny, Layla-г сонгоод үзээрэй.<div style="margin-top:14px"><button class="btn pri" data-act="example">Жишээ draft оруулах</button></div></div>'}
+  </div>
+</div><p class="small muted" style="margin-top:12px">Counter өгөгдөл нь ерөнхий meta-д суурилсан зөвлөмж. Patch бүрд admin-аас шинэчилнэ.</p></div></section>`;
+};
+
+P.community = () => {
+  const per = 10, pages = Math.ceil(board.length / per);
+  return `${pageHead('Community', 'Үзэгчдийн чансаа', 'LIVE үзэх, эвентэд оролцох, giveaway-д нэгдэх бүрт оноо цуглуулна.')}
+<section class="band" style="border:0;padding-top:0"><div class="wrap grid g2" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start">
+  <div class="card"><h3 style="margin-bottom:8px">Leaderboard</h3><div class="lb">${lbRows(board.slice((S.lpage - 1) * per, S.lpage * per), (S.lpage - 1) * per)}</div><div class="row" style="justify-content:center;margin-top:16px">${Array.from({ length: pages }, (_, i) => `<button class="chip ${S.lpage === i + 1 ? 'on' : ''}" data-lpage="${i + 1}">${i + 1}</button>`).join('')}</div></div>
+  <div class="grid">${S.user ? `<div class="card"><div class="small muted">Миний оноо</div><div class="disp" style="font-size:36px;color:var(--acc)">${fmtI(S.points)}</div><a class="btn" href="#profile" style="margin-top:12px">Онооны түүх →</a></div>` : `<div class="card"><h3>Оноо цуглуулж эхлээрэй</h3><p class="muted small">Google эсвэл Discord-оор нэвтэрч leaderboard-д нэрээ гаргаарай.</p><a class="btn pri" href="#login">Нэвтрэх</a></div>`}
+  <div class="card"><h3 style="margin-bottom:10px">Оноо хэрхэн авах вэ</h3>${[['LIVE үзэх', '+60 / цаг'], ['Өдрийн check-in', '+50'], ['Эвентэд оролцох', '+300'], ['Шинээр бүртгүүлэх', '+1,000']].map(([a, b]) => `<div class="row" style="justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)"><span>${a}</span><b style="color:var(--acc)">${b}</b></div>`).join('')}</div></div>
+</div></section>`;
+};
+
+P.events = () => `${pageHead('Giveaway & Эвент', 'Giveaway, тэмцээн, уулзалт', 'Цуглуулсан оноогоороо giveaway-д оролцож, community эвентүүдэд нэгдээрэй.')}
+<section class="band" style="border:0;padding-top:0"><div class="wrap">${head('Giveaway', 'Нээлттэй giveaway', '')}<div class="grid g2">${giveaways.filter(g => g.st === 'OPEN').map(gwCard).join('')}</div></div></section>
+<section class="band"><div class="wrap">${head('Events', 'Удахгүй болох эвентүүд', '')}<div class="grid g3">${events.map(evCard).join('')}</div></div></section>
+<section class="band"><div class="wrap">${head('Өмнөх', 'Азтан тодорсон giveaway', '')}<div class="grid g2">${giveaways.filter(g => g.st === 'DRAWN').map(gwCard).join('')}</div></div></section>`;
+
+P.about = () => `${pageHead('Profile', 'Saftaz-ийн тухай', 'Монголын Mobile Legends: Bang Bang стример. Mythic Glory rank-ын jungle main.')}
+<section class="band" style="border:0;padding-top:0"><div class="wrap grid g2" style="align-items:start"><div class="card"><div class="row" style="margin-bottom:16px">${av('Saftaz', 72)}<div><h2 style="font-size:24px">Saftaz</h2><div class="muted small">@saftaz · Jungle / Assassin</div></div></div><p style="margin:0;color:#d4d4d8">Өдөр бүр ranked стрийм хийж, community-тэйгээ хамт тоглож, шинэ тоглогчдод зориулсан заавар бэлтгэдэг. Зорилго — Монголын MLBB community-г илүү том, илүү найрсаг болгох.</p><div class="stats">${[['48.2K', 'Followers'], ['31.5K', 'Subscribers'], ['2.1K', 'Цаг'], ['6.8K', 'Community']].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('')}</div></div>${socialGrid()}</div></section>
+<section class="band"><div class="wrap">${head('Gaming', 'Тоглоомын статистик', '')}<div class="grid g3">${gameCards()}</div></div></section>`;
+
+P.login = () => `<section class="hero" style="min-height:70vh;display:grid;place-items:center"><div class="card" style="width:min(440px,92vw);padding:32px;text-align:center"><h2 style="font-size:26px">Нэвтрэх</h2><p class="muted" style="margin:8px 0 24px">Оноо цуглуулах, giveaway-д оролцох, leaderboard-д нэрээ гаргахын тулд нэвтэрнэ үү.</p>
+<div class="grid" style="gap:10px"><button class="btn" data-login="Google" style="background:#fff;color:#111;border-color:#fff">${svg('g')}Google-ээр нэвтрэх</button><button class="btn" data-login="Discord" style="background:#5865F2;border-color:#5865F2">${svg('dc')}Discord-оор нэвтрэх</button></div>
+<p class="small muted" style="margin:18px 0 0">Prototype: дарахад жишээ хэрэглэгчээр нэвтэрнэ. Бодит сайт Google / Discord OAuth ашиглана.</p></div></section>`;
+
+P.profile = () => !S.user ? P.login() : `${pageHead('Profile', esc(S.user.name), `${S.user.via}-ээр нэвтэрсэн · ${S.user.role === 'ADMIN' ? 'Admin' : 'Viewer'}`)}
+<section class="band" style="border:0;padding-top:0"><div class="wrap grid g2" style="align-items:start">
+  <div class="grid"><div class="card"><div class="small muted">Миний оноо</div><div class="disp" style="font-size:40px;color:var(--acc)">${fmtI(S.points)}</div><div class="small muted">Leaderboard дээр #${board.filter(b => b.pts > S.points).length + 1}</div></div>
+  <div class="card"><h3 style="margin-bottom:8px">Онооны түүх</h3>${S.tx.map(([r, a, d]) => `<div class="row" style="justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);flex-wrap:nowrap"><div>${esc(r)}<div class="small muted">${fmtD(new Date(d))}</div></div><b class="num" style="color:${a > 0 ? 'var(--acc)' : '#fca5a5'}">${a > 0 ? '+' : ''}${fmtI(a)}</b></div>`).join('')}</div></div>
+  <div class="grid"><div class="card"><h3 style="margin-bottom:8px">Мэдэгдэл</h3>${[['Saftaz LIVE эхэллээ!', 'Mythic Glory руу! Ranked jungle grind', 1], ['Шинэ giveaway нээгдлээ', '2,000 Diamond Giveaway — 500 оноогоор оролцоорой', 1], ['Таны оноо нэмэгдлээ', '+300 оноо: Community Cup', 0]].map(([t, b, u]) => `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${u ? '<span style="color:var(--acc)">● </span>' : ''}${t}</b><div class="small muted">${b}</div></div>`).join('')}</div>
+  <div class="card"><h3 style="margin-bottom:8px">Оролцсон giveaway</h3>${S.entered.length ? S.entered.map(id => giveaways.find(g => g.id === id)).map(g => `<div class="row" style="justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)"><span>${esc(g.t)}</span><span class="tag">Хүлээгдэж буй</span></div>`).join('') : '<p class="muted small">Одоогоор оролцоогүй байна. <a href="#events">Giveaway үзэх →</a></p>'}</div>
+  <div class="row">${S.user.role === 'ADMIN' ? '<a class="btn pri" href="#admin">Admin panel</a>' : ''}<button class="btn" data-act="logout">Гарах</button></div></div>
+</div></section>`;
+
+P.admin = () => {
+  if (!S.user) return P.login();
+  const T = { dash: 'Dashboard', users: 'Хэрэглэгчид', videos: 'Видео', gw: 'Giveaway', logs: 'Audit log' };
+  const days = [32, 41, 38, 55, 47, 62, 58, 71, 66, 80, 74, 92, 88, 104];
+  let body = '';
+  if (S.atab === 'dash') body = `<div class="grid g4">${[['Хэрэглэгч', '6,912'], ['Видео', String(videos.length)], ['Нээлттэй giveaway', '2'], ['Нийт оноо', '1.28M']].map(([a, b]) => `<div class="card tile"><span class="small muted">${a}</span><b>${b}</b></div>`).join('')}</div>
+    <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Шинэ бүртгэл (14 хоног)</h3><div class="spark" style="margin-top:16px">${days.map(d => `<i style="height:${d}%" title="${d}"></i>`).join('')}</div></div><div class="card"><h3 style="margin-bottom:8px">Сүүлд бүртгүүлсэн</h3>${names.slice(0, 5).map((n, i) => `<div class="row" style="padding:8px 0;border-top:1px solid var(--line);flex-wrap:nowrap">${av(n, 30)}<span style="flex:1">${n}</span><span class="small muted">${i ? i + ' өдрийн өмнө' : 'Өнөөдөр'}</span></div>`).join('')}</div></div>`;
+  if (S.atab === 'users') body = `<div class="card scroll"><table><thead><tr><th>Хэрэглэгч</th><th class="hide-sm">Email</th><th>Role</th></tr></thead><tbody>${names.slice(0, 12).map((n, i) => `<tr><td><span class="row" style="gap:8px;flex-wrap:nowrap">${av(n, 28)}${n}</span></td><td class="hide-sm muted">${n.toLowerCase().replace(/[^a-z0-9]/g, '')}@gmail.com</td><td><select class="in" style="min-height:36px;width:auto;font-size:14px" data-urole="${n}" aria-label="${n} role">${['VIEWER', 'STREAMER', 'ADMIN'].map(r => `<option ${(S.roles[n] || (i === 0 ? 'STREAMER' : 'VIEWER')) === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
+  if (S.atab === 'videos') body = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="muted small">${videos.length} видео</span><button class="btn pri" data-act="addvideo">+ Видео нэмэх</button></div><div class="card scroll"><table><thead><tr><th>Гарчиг</th><th>Төрөл</th><th class="num">Үзэлт</th><th></th></tr></thead><tbody>${videos.map(v => `<tr><td>${esc(v.t)}</td><td><span class="tag">${CAT[v.c]}</span></td><td class="num">${fmtN(v.v)}</td><td class="num"><button class="chip" data-act="soon">Засах</button></td></tr>`).join('')}</tbody></table></div>`;
+  if (S.atab === 'gw') body = `<div class="grid g2">${giveaways.map(g => `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(g.t)}</h3><span class="tag">${g.st}</span></div><p class="small muted">${fmtI(g.entries)} оролцогч · ${g.wc} азтан</p>${g.st === 'OPEN' ? `<button class="btn acc" data-draw="${g.id}">Азтан сонгох</button>` : `<div class="small">Азтан: <b>${g.winners.join(', ')}</b></div>`}</div>`).join('')}</div>`;
+  if (S.atab === 'logs') body = `<div class="card scroll"><table><thead><tr><th>Хэзээ</th><th>Хэн</th><th>Үйлдэл</th></tr></thead><tbody>${[['giveaway.draw', 'Gaming headset giveaway'], ['video.create', 'Top 10 play of the month'], ['user.role', 'NomioGG → STREAMER'], ['event.create', 'SAFTAZ Community Cup #4'], ['streams.sync', 'Гараар синк хийсэн']].map(([a, d], i) => `<tr><td class="muted">${ago(NOW - (i + 1) * 9 * HOUR)}</td><td>Saftaz</td><td><code>${a}</code> <span class="muted">${d}</span></td></tr>`).join('')}</tbody></table></div>`;
+  return `${pageHead('Admin', 'Удирдлагын самбар', 'Контент, хэрэглэгч, giveaway болон статистикийг нэг дороос удирдана.')}
+<section class="band" style="border:0;padding-top:0"><div class="wrap"><div class="tabs">${Object.entries(T).map(([k, l]) => `<button class="chip ${S.atab === k ? 'on' : ''}" data-atab="${k}">${l}</button>`).join('')}</div>${body}</div></section>`;
+};
+
+/* ---------- render & events ---------- */
+const app = document.getElementById('app');
+const route = () => { const r = location.hash.slice(1); return P[r] ? r : 'home'; };
+const render = (keepScroll) => {
+  const r = route(), y = scrollY;
+  const nav = PAGES.map(([k, l]) => `<a href="#${k}" class="${r === k ? 'on' : ''}">${l}</a>`).join('');
+  document.getElementById('nav').innerHTML = nav;
+  document.getElementById('drawer').innerHTML = nav + (S.user?.role === 'ADMIN' ? `<a href="#admin" class="${r === 'admin' ? 'on' : ''}">Admin</a>` : '');
+  document.getElementById('fnav').innerHTML = '<div class="eyebrow">Цэс</div>' + PAGES.map(([k, l]) => `<a href="#${k}" class="muted" style="text-decoration:none">${l}</a>`).join('');
+  const ab = document.getElementById('authBtn');
+  ab.innerHTML = S.user ? `${av(S.user.name, 26)}<span class="lbl">${fmtI(S.points)}</span>` : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span class="lbl">Нэвтрэх</span>`;
+  ab.href = S.user ? '#profile' : '#login';
+  ab.style.padding = S.user ? '0 12px 0 6px' : '';
+  app.innerHTML = P[r]();
+  if (keepScroll) scrollTo(0, y);
+};
+const rerender = () => { const a = document.activeElement, id = a?.id, pos = a?.selectionStart; render(true); if (id) { const el = document.getElementById(id); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} } } };
+addEventListener('hashchange', () => { S.playing = false; document.getElementById('drawer').classList.remove('open'); render(); scrollTo(0, 0); });
+
+const openModal = html => { document.getElementById('mbox').innerHTML = html; document.getElementById('modal').classList.add('open'); };
+const closeModal = () => document.getElementById('modal').classList.remove('open');
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.getElementById('burger').addEventListener('click', e => { const d = document.getElementById('drawer'); d.classList.toggle('open'); e.currentTarget.setAttribute('aria-expanded', d.classList.contains('open')); });
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'hq') { S.q = e.target.value; rerender(); }
+  if (e.target.id === 'vq') { S.vq = e.target.value; S.vpage = 1; rerender(); }
+});
+document.addEventListener('change', e => { const n = e.target.dataset.urole; if (n) { S.roles[n] = e.target.value; toast(`${n} → ${e.target.value} болголоо`); } });
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || t.closest('#modal') && !t.dataset.act) return;
+  const d = t.dataset;
+  if (d.plat) { S.plat = d.plat; rerender(); }
+  else if (d.act === 'play') { S.playing = true; rerender(); }
+  else if (d.pick) { const i = S.picks.indexOf(d.pick); if (i >= 0) S.picks.splice(i, 1); else if (S.picks.length < 5) S.picks.push(d.pick); else toast('Хамгийн ихдээ 5 hero сонгоно'); rerender(); }
+  else if (d.unpick) { S.picks = S.picks.filter(s => s !== d.unpick); rerender(); }
+  else if (d.act === 'clear') { S.picks = []; rerender(); }
+  else if (d.act === 'example') { S.picks = ['ling', 'fanny', 'layla']; rerender(); }
+  else if (d.role) { S.role = d.role; rerender(); }
+  else if (d.vcat) { S.vcat = d.vcat; S.vpage = 1; rerender(); }
+  else if (d.vpage) { S.vpage = +d.vpage; rerender(); }
+  else if (d.lpage) { S.lpage = +d.lpage; rerender(); }
+  else if (d.atab) { S.atab = d.atab; rerender(); }
+  else if (d.video) { const v = videos.find(x => x.id === d.video); openModal(`<div class="screen" style="background:${grad(v.t)}"><div class="ov" style="justify-content:center;align-items:center;text-align:center"><div class="play" style="pointer-events:none"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></div></div><div class="note">Бодит сайт дээр YouTube видео энд тоглоно.</div></div><div style="padding:18px 20px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3 id="mTitle" style="font-size:18px">${esc(v.t)}</h3><button class="chip" data-close aria-label="Хаах">✕</button></div><div class="small muted" style="margin-top:6px"><span class="tag">${CAT[v.c]}</span> · ${fmtN(v.v)} үзэлт · ${dur(v.d)} · ${ago(v.at)}</div></div>`); }
+  else if (d.login) { S.user = { name: d.login === 'Google' ? 'Bat-Erdene' : 'bataa#2207', via: d.login, role: 'ADMIN' }; save(); toast(`${d.login}-ээр нэвтэрлээ (demo)`); location.hash = 'profile'; }
+  else if (d.act === 'logout') { S.user = null; save(); location.hash = 'home'; toast('Гарлаа'); }
+  else if (d.enter) {
+    if (!S.user) { location.hash = 'login'; return; }
+    const g = giveaways.find(x => x.id === d.enter);
+    if (S.points < g.cost) { toast('Оноо хүрэлцэхгүй байна'); return; }
+    S.points -= g.cost; S.entered.push(g.id); S.tx.unshift([`Giveaway-д оролцсон: ${g.t}`, -g.cost, Date.now()]); save(); rerender(); toast('Амжилттай оролцлоо! Амжилт хүсье!');
+  }
+  else if (d.draw) {
+    const g = giveaways.find(x => x.id === d.draw), pool = names.slice(), w = [];
+    while (w.length < g.wc) w.push(pool.splice(Math.random() * pool.length | 0, 1)[0]);
+    openModal(`<div style="padding:28px;text-align:center"><div class="eyebrow">Азтан шалгаруулалт</div><h2 id="mTitle" style="font-size:24px">${esc(g.t)}</h2><p class="muted">${fmtI(g.entries)} оролцогчоос санамсаргүйгээр сонгов (demo)</p><div class="grid" style="gap:10px;margin:20px auto;max-width:320px">${w.map(n => `<div class="row card" style="padding:10px 14px">${av(n)}<b>${esc(n)}</b></div>`).join('')}</div><p class="small muted">Бодит системд сонголт нэг л удаа хийгдэж, audit log-д бүртгэгдэнэ.</p><button class="btn pri" data-close>Хаах</button></div>`);
+  }
+  else if (d.act === 'addvideo' || d.act === 'soon') toast('Prototype: бодит admin дээр форм нээгдэнэ');
+});
+render();
+}
+</script>
+</body>
+</html>
