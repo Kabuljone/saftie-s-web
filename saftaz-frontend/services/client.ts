@@ -1,0 +1,137 @@
+"use client";
+
+import * as mock from "@/lib/mock-data";
+import type {
+  AdminDashboard,
+  AppNotification,
+  AuditLog,
+  Giveaway,
+  LeaderboardEntry,
+  Paginated,
+  PointsSummary,
+  Role,
+  SaftazEvent,
+  User,
+  Video,
+  VideoCategory,
+} from "@/types";
+import { ApiUnavailableError, apiGet, apiGetPage, apiRequest, paginate } from "./api";
+
+/*
+ * Browser-side API calls (authenticated with httpOnly cookies via credentials: 'include').
+ * Read helpers accept `demo` — when true and the API is unreachable they resolve with mock data.
+ */
+
+async function orDemo<T>(demo: boolean, load: () => Promise<T>, fallback: () => T): Promise<T> {
+  try {
+    return await load();
+  } catch (err) {
+    if (demo && err instanceof ApiUnavailableError) return fallback();
+    throw err;
+  }
+}
+
+// ---- Auth ----
+export const fetchMe = () => apiGet<User>("/auth/me");
+export const logout = () => apiRequest<null>("/auth/logout", { method: "POST" });
+export const refreshSession = () => apiRequest<null>("/auth/refresh", { method: "POST" });
+
+// ---- Public lists (client-side filtering / paging) ----
+export function fetchVideos(
+  params: { page: number; limit: number; category?: VideoCategory; q?: string },
+  demo = true,
+): Promise<Paginated<Video>> {
+  return orDemo(
+    demo,
+    () => apiGetPage<Video>("/videos", { ...params, sort: "publishedAt", order: "desc" }),
+    () => {
+      const q = params.q?.trim().toLowerCase();
+      const all = mock
+        .mockVideos(Date.now())
+        .filter((v) => !params.category || v.category === params.category)
+        .filter((v) => !q || v.title.toLowerCase().includes(q));
+      return paginate(all, params.page, params.limit);
+    },
+  );
+}
+
+export function fetchLeaderboard(page: number, limit: number, demo = true): Promise<Paginated<LeaderboardEntry>> {
+  return orDemo(
+    demo,
+    () => apiGetPage<LeaderboardEntry>("/community/leaderboard", { page, limit }),
+    () => paginate(mock.mockLeaderboard, page, limit),
+  );
+}
+
+// ---- Viewer ----
+export const fetchPoints = (demo: boolean) =>
+  orDemo<PointsSummary>(demo, () => apiGet("/community/points"), () => mock.mockPoints(Date.now()));
+
+export const fetchNotifications = (demo: boolean) =>
+  orDemo<AppNotification[]>(
+    demo,
+    async () => (await apiGetPage<AppNotification>("/notifications")).items,
+    () => mock.mockNotifications(Date.now()),
+  );
+
+export const markNotificationRead = (id: string) =>
+  apiRequest<AppNotification>(`/notifications/${id}/read`, { method: "PATCH" });
+
+export const fetchGiveaways = (demo: boolean) =>
+  orDemo<Giveaway[]>(
+    demo,
+    async () => (await apiGetPage<Giveaway>("/giveaways", { limit: 50 })).items,
+    () => mock.mockGiveaways(Date.now()),
+  );
+
+export const enterGiveaway = (id: string) => apiRequest<{ entryId: string }>(`/giveaways/${id}/enter`, { method: "POST" });
+
+// ---- Admin / Streamer ----
+export const fetchAdminDashboard = (demo: boolean) =>
+  orDemo<AdminDashboard>(demo, () => apiGet("/admin/dashboard"), () => mock.mockAdminDashboard(Date.now()));
+
+export const fetchAdminUsers = (q: string, demo: boolean) =>
+  orDemo<User[]>(
+    demo,
+    async () => (await apiGetPage<User>("/admin/users", { q, limit: 50 })).items,
+    () => mock.mockAdminUsers(Date.now()).filter((u) => !q || u.username.toLowerCase().includes(q.toLowerCase())),
+  );
+
+export const updateUserRole = (id: string, role: Role) =>
+  apiRequest<User>(`/admin/users/${id}/role`, { method: "PATCH", body: { role } });
+
+export const fetchAuditLogs = (demo: boolean) =>
+  orDemo<AuditLog[]>(
+    demo,
+    async () => (await apiGetPage<AuditLog>("/admin/audit-logs", { limit: 50 })).items,
+    () => mock.mockAuditLogs(Date.now()),
+  );
+
+export type VideoInput = Pick<Video, "title" | "videoUrl" | "category"> &
+  Partial<Pick<Video, "description" | "thumbnailUrl" | "platform" | "durationSec" | "publishedAt">>;
+export const createVideo = (body: VideoInput) => apiRequest<Video>("/videos", { method: "POST", body });
+export const updateVideo = (id: string, body: Partial<VideoInput>) =>
+  apiRequest<Video>(`/videos/${id}`, { method: "PATCH", body });
+export const deleteVideo = (id: string) => apiRequest<null>(`/videos/${id}`, { method: "DELETE" });
+
+export type GiveawayInput = Pick<Giveaway, "title" | "prize" | "winnerCount" | "costPoints"> &
+  Partial<Pick<Giveaway, "description" | "imageUrl" | "status" | "startsAt" | "endsAt">>;
+export const createGiveaway = (body: GiveawayInput) => apiRequest<Giveaway>("/giveaways", { method: "POST", body });
+export const updateGiveaway = (id: string, body: Partial<GiveawayInput>) =>
+  apiRequest<Giveaway>(`/giveaways/${id}`, { method: "PATCH", body });
+export const drawGiveaway = (id: string) => apiRequest<Giveaway>(`/giveaways/${id}/draw`, { method: "POST" });
+
+export const fetchAdminEvents = (demo: boolean) =>
+  orDemo<SaftazEvent[]>(
+    demo,
+    async () => (await apiGetPage<SaftazEvent>("/events", { limit: 50 })).items,
+    () => mock.mockEvents(Date.now()),
+  );
+export type EventInput = Pick<SaftazEvent, "title" | "startAt"> &
+  Partial<Pick<SaftazEvent, "description" | "endAt" | "location" | "imageUrl">>;
+export const createEvent = (body: EventInput) => apiRequest<SaftazEvent>("/events", { method: "POST", body });
+export const updateEvent = (id: string, body: Partial<EventInput>) =>
+  apiRequest<SaftazEvent>(`/events/${id}`, { method: "PATCH", body });
+export const deleteEvent = (id: string) => apiRequest<null>(`/events/${id}`, { method: "DELETE" });
+
+export const syncStreams = () => apiRequest<unknown>("/streams/sync", { method: "POST" });

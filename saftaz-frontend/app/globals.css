@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* SAFTAZ design system — spec §6.1 */
+@theme inline {
+  --color-bg: #0b0b12;
+  --color-surface: #171722;
+  --color-surface-2: #1f1f2d;
+  --color-border: #2a2a3a;
+  --color-primary: #7654d9;
+  --color-primary-hover: #8a6bea;
+  --color-accent: #38d9a9;
+  --color-fg: #ffffff;
+  --color-muted: #a1a1aa;
+  --color-live: #ef4444;
+  --color-warning: #f5b544;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-unbounded), var(--font-geist), ui-sans-serif, sans-serif;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 60%, transparent);
+}
+
+/* Subtle grid backdrop used in hero areas */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #ffffff 0%, #c7b8ff 45%, var(--color-accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glow-primary {
+  box-shadow: 0 0 0 1px rgb(118 84 217 / 0.5), 0 10px 40px -10px rgb(118 84 217 / 0.6);
+}
+
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+.animate-live { animation: live-pulse 1.4s ease-in-out infinite; }
+
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-live { animation: none; }
+}
+
+@utility container-x {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 82rem;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}

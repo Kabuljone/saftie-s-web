@@ -1,0 +1,404 @@
+// SAFTAZ.MN — database schema
+// Rules (spec §3.3): UUID primary keys, FKs + indexes, created_at/updated_at,
+// unique constraints against duplicates, data scoped by streamer_id,
+// OAuth tokens stored encrypted (AES-256-GCM, see src/common/crypto.util.ts).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  VIEWER
+  STREAMER
+  ADMIN
+}
+
+enum StreamerMemberRole {
+  OWNER
+  MODERATOR
+  EDITOR
+}
+
+enum OAuthProvider {
+  google
+  discord
+}
+
+enum SocialPlatform {
+  youtube
+  twitch
+  facebook
+  instagram
+  tiktok
+  discord
+}
+
+enum StreamPlatform {
+  youtube
+  twitch
+}
+
+enum StreamStatus {
+  LIVE
+  OFFLINE
+  SCHEDULED
+}
+
+enum VideoPlatform {
+  youtube
+  twitch
+  other
+}
+
+enum VideoCategory {
+  HIGHLIGHT
+  VOD
+  CLIP
+  GUIDE
+}
+
+enum GiveawayStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  DRAWN
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique @db.VarChar(320)
+  username  String   @unique @db.VarChar(64)
+  avatarUrl String?  @map("avatar_url") @db.VarChar(1024)
+  role      Role     @default(VIEWER)
+  isBanned  Boolean  @default(false) @map("is_banned")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  socialAccounts    SocialAccount[]
+  memberships       StreamerMember[]
+  refreshTokens     RefreshToken[]
+  points            Point[]
+  pointTransactions PointTransaction[]
+  giveawayEntries   GiveawayEntry[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+
+  @@index([role])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Streamer {
+  id          String   @id @default(uuid()) @db.Uuid
+  slug        String   @unique @db.VarChar(64)
+  displayName String   @map("display_name") @db.VarChar(128)
+  bio         String   @default("") @db.Text
+  avatarUrl   String?  @map("avatar_url") @db.VarChar(1024)
+  bannerUrl   String?  @map("banner_url") @db.VarChar(1024)
+  youtubeChannelId String? @map("youtube_channel_id") @db.VarChar(64)
+  twitchLogin      String? @map("twitch_login") @db.VarChar(64)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  members           StreamerMember[]
+  socials           StreamerSocial[]
+  streams           Stream[]
+  videos            Video[]
+  gameStats         GameStat[]
+  points            Point[]
+  pointTransactions PointTransaction[]
+  giveaways         Giveaway[]
+  events            Event[]
+  auditLogs         AuditLog[]
+
+  @@map("streamers")
+}
+
+model StreamerMember {
+  id         String             @id @default(uuid()) @db.Uuid
+  userId     String             @map("user_id") @db.Uuid
+  streamerId String             @map("streamer_id") @db.Uuid
+  role       StreamerMemberRole @default(OWNER)
+  createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, streamerId])
+  @@index([streamerId])
+  @@map("streamer_members")
+}
+
+/// Public social links shown on the streamer profile.
+model StreamerSocial {
+  id         String         @id @default(uuid()) @db.Uuid
+  streamerId String         @map("streamer_id") @db.Uuid
+  platform   SocialPlatform
+  url        String         @db.VarChar(1024)
+  handle     String         @db.VarChar(128)
+  sortOrder  Int            @default(0) @map("sort_order")
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@unique([streamerId, platform])
+  @@map("streamer_socials")
+}
+
+/// OAuth identities (Google / Discord). Tokens are AES-256-GCM encrypted.
+model SocialAccount {
+  id                    String        @id @default(uuid()) @db.Uuid
+  userId                String        @map("user_id") @db.Uuid
+  provider              OAuthProvider
+  providerId            String        @map("provider_id") @db.VarChar(191)
+  accessTokenEncrypted  String?       @map("access_token_encrypted") @db.Text
+  refreshTokenEncrypted String?       @map("refresh_token_encrypted") @db.Text
+  tokenExpiresAt        DateTime?     @map("token_expires_at") @db.Timestamptz(6)
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerId])
+  @@unique([userId, provider])
+  @@index([userId])
+  @@map("social_accounts")
+}
+
+/// Rotating session refresh tokens (only SHA-256 hashes are stored).
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash") @db.VarChar(128)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  userAgent  String?   @map("user_agent") @db.VarChar(512)
+  ip         String?   @db.VarChar(64)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model Stream {
+  id           String         @id @default(uuid()) @db.Uuid
+  streamerId   String         @map("streamer_id") @db.Uuid
+  platform     StreamPlatform
+  externalId   String?        @map("external_id") @db.VarChar(128)
+  title        String         @db.VarChar(512)
+  status       StreamStatus   @default(OFFLINE)
+  viewerCount  Int            @default(0) @map("viewer_count")
+  thumbnailUrl String?        @map("thumbnail_url") @db.VarChar(1024)
+  gameName     String?        @map("game_name") @db.VarChar(128)
+  startedAt    DateTime?      @map("started_at") @db.Timestamptz(6)
+  endedAt      DateTime?      @map("ended_at") @db.Timestamptz(6)
+  scheduledAt  DateTime?      @map("scheduled_at") @db.Timestamptz(6)
+  lastCheckedAt DateTime?     @map("last_checked_at") @db.Timestamptz(6)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@unique([platform, externalId])
+  @@index([streamerId, status])
+  @@index([streamerId, startedAt])
+  @@map("streams")
+}
+
+model Video {
+  id           String        @id @default(uuid()) @db.Uuid
+  streamerId   String        @map("streamer_id") @db.Uuid
+  title        String        @db.VarChar(512)
+  description  String?       @db.Text
+  videoUrl     String        @map("video_url") @db.VarChar(1024)
+  thumbnailUrl String?       @map("thumbnail_url") @db.VarChar(1024)
+  platform     VideoPlatform @default(youtube)
+  category     VideoCategory @default(HIGHLIGHT)
+  durationSec  Int?          @map("duration_sec")
+  viewCount    Int           @default(0) @map("view_count")
+  publishedAt  DateTime      @default(now()) @map("published_at") @db.Timestamptz(6)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@unique([streamerId, videoUrl])
+  @@index([streamerId, publishedAt])
+  @@index([streamerId, category])
+  @@map("videos")
+}
+
+model Game {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(128)
+  slug      String   @unique @db.VarChar(64)
+  coverUrl  String?  @map("cover_url") @db.VarChar(1024)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  stats GameStat[]
+
+  @@map("games")
+}
+
+model GameStat {
+  id         String   @id @default(uuid()) @db.Uuid
+  streamerId String   @map("streamer_id") @db.Uuid
+  gameId     String   @map("game_id") @db.Uuid
+  rank       String?  @db.VarChar(64)
+  winRate    Decimal? @map("win_rate") @db.Decimal(5, 2)
+  mainRole   String?  @map("main_role") @db.VarChar(64)
+  matches    Int?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+  game     Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([streamerId, gameId])
+  @@index([gameId])
+  @@map("game_stats")
+}
+
+/// Viewer point balance per streamer.
+model Point {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  streamerId String   @map("streamer_id") @db.Uuid
+  balance    Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, streamerId])
+  @@index([streamerId, balance(sort: Desc)])
+  @@map("points")
+}
+
+model PointTransaction {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  streamerId String   @map("streamer_id") @db.Uuid
+  amount     Int
+  reason     String   @db.VarChar(255)
+  refType    String?  @map("ref_type") @db.VarChar(64)
+  refId      String?  @map("ref_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([streamerId, createdAt])
+  @@map("point_transactions")
+}
+
+model Giveaway {
+  id          String         @id @default(uuid()) @db.Uuid
+  streamerId  String         @map("streamer_id") @db.Uuid
+  title       String         @db.VarChar(255)
+  description String?        @db.Text
+  prize       String         @db.VarChar(255)
+  imageUrl    String?        @map("image_url") @db.VarChar(1024)
+  status      GiveawayStatus @default(DRAFT)
+  costPoints  Int            @default(0) @map("cost_points")
+  winnerCount Int            @default(1) @map("winner_count")
+  startsAt    DateTime?      @map("starts_at") @db.Timestamptz(6)
+  endsAt      DateTime?      @map("ends_at") @db.Timestamptz(6)
+  drawnAt     DateTime?      @map("drawn_at") @db.Timestamptz(6)
+  drawnById   String?        @map("drawn_by_id") @db.Uuid
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  streamer Streamer        @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+  entries  GiveawayEntry[]
+
+  @@index([streamerId, status])
+  @@map("giveaways")
+}
+
+model GiveawayEntry {
+  id         String    @id @default(uuid()) @db.Uuid
+  giveawayId String    @map("giveaway_id") @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  isWinner   Boolean   @default(false) @map("is_winner")
+  wonAt      DateTime? @map("won_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  giveaway Giveaway @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([giveawayId, userId])
+  @@index([userId])
+  @@index([giveawayId, isWinner])
+  @@map("giveaway_entries")
+}
+
+model Event {
+  id          String    @id @default(uuid()) @db.Uuid
+  streamerId  String    @map("streamer_id") @db.Uuid
+  title       String    @db.VarChar(255)
+  description String?   @db.Text
+  startAt     DateTime  @map("start_at") @db.Timestamptz(6)
+  endAt       DateTime? @map("end_at") @db.Timestamptz(6)
+  location    String?   @db.VarChar(255)
+  imageUrl    String?   @map("image_url") @db.VarChar(1024)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@index([streamerId, startAt])
+  @@map("events")
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  title     String   @db.VarChar(255)
+  body      String?  @db.Text
+  isRead    Boolean  @default(false) @map("is_read")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  streamerId String?  @map("streamer_id") @db.Uuid
+  action     String   @db.VarChar(128)
+  entityType String?  @map("entity_type") @db.VarChar(64)
+  entityId   String?  @map("entity_id") @db.VarChar(64)
+  metadata   Json?
+  ip         String?  @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  actor    User?     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  streamer Streamer? @relation(fields: [streamerId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([streamerId, createdAt])
+  @@index([action])
+  @@map("audit_logs")
+}
