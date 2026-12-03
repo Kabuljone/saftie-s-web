@@ -24,6 +24,9 @@ x-backend-env: &backend-env
   DEV_LOGIN_ENABLED: "true"
   STREAM_SYNC_ENABLED: "false"
   DEFAULT_STREAMER_SLUG: saftaz
+  YOUTUBE_CHANNEL_ID: UCq893wRYZjtutVgpcAN0EKg   # real Saftaz channel: videos import from its public feed
+  KICK_CHANNEL_SLUG: saftaz
+  VIDEO_IMPORT_ENABLED: "true"
 
 services:
   postgres:
