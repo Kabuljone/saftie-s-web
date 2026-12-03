@@ -108,3 +108,39 @@ Server → client events:
 ### Monitoring
 
 Both apps send errors to Sentry only when `SENTRY_DSN` (backend) / `NEXT_PUBLIC_SENTRY_DSN` (frontend) is set; otherwise Sentry is fully disabled.
+
+## Phase 3 additions (production launch)
+
+### Platforms
+
+Live platforms are **YouTube and Kick** (Twitch code stays but is optional). Everywhere a platform appears: `'youtube' | 'kick' | 'twitch'`.
+`GET /streams/current` → `{ live: boolean; stream: Stream | null; platforms: { youtube: Stream | null; kick: Stream | null; twitch: Stream | null } }`.
+Kick status comes from the official API (`POST https://id.kick.com/oauth/token` client_credentials → `GET https://api.kick.com/public/v1/channels?slug=<slug>`, live = `data[0].stream.is_live`), polled by the same 60 s scheduler; never per visitor.
+
+### Streamer channels and stats
+
+`Streamer` gains `channels: { youtubeChannelId: string | null; youtubeHandle: string | null; kickSlug: string | null }`.
+`PUT /streamers/:id/channels` (STREAMER/ADMIN) body `{ youtubeChannelId?: string | null; youtubeHandle?: string | null; kickSlug?: string | null }` — a YouTube handle (`@name`) is resolved to a channel id via YouTube `channels.list?forHandle=` when an API key is set.
+`GET /streamers/:slug/stats` → `{ youtubeSubscribers: number | null; youtubeViews: number | null; youtubeVideos: number | null; kickFollowers: number | null; hoursStreamed: number; communityMembers: number; updatedAt: string | null }` (external numbers refreshed by the scheduler every 30 min and stored; `hoursStreamed` = sum of finished stream durations; `communityMembers` = viewers with an account). Null = unknown → the UI hides that figure instead of inventing one.
+
+`GameStat` gains `topHeroes: { name: string; matches: number | null; winRate: number | null }[]` (editable). `PUT /streamers/:id/game-stats` (STREAMER/ADMIN) body `{ items: { gameSlug: string; rank?: string|null; winRate?: number|null; mainRole?: string|null; matches?: number|null; topHeroes?: {name:string;matches?:number|null;winRate?:number|null}[] }[] }`.
+
+### Sign-up / account
+
+First Google/Discord login creates the account (that is "sign up"). `User` gains `onboarded: boolean`.
+- `POST /users/me/onboard` body `{ username: string; acceptTerms: true }` → `User` (sets onboarded=true, records terms acceptance time). Username: 3–20 chars `[A-Za-z0-9_.]`, case-insensitive unique, not reserved (admin, saftaz, support, api, root, moderator …). 409 if taken.
+- `GET /users/username-available?username=` → `{ available: boolean; reason?: 'taken'|'invalid'|'reserved' }`.
+- `PATCH /users/me` body `{ username?: string }` → `User` (same rules).
+- `DELETE /users/me` → 204. Deletes the account and social logins, revokes sessions; point transactions / giveaway entries are kept but detached/anonymised where required by FKs; an ADMIN who is the last admin cannot delete themselves (409).
+Viewers who are not onboarded can browse and are sent to `/welcome` by the frontend; earning/spending points and entering giveaways require `onboarded` (403 `ONBOARDING_REQUIRED` otherwise).
+
+### Production behaviour
+
+- `POST /auth/dev-login` is impossible in production (404) regardless of env.
+- Production seed `npm run seed:prod` (idempotent): creates streamer `saftaz` (display name, empty bio placeholder the admin edits), its channels from env `YOUTUBE_CHANNEL_ID` / `YOUTUBE_HANDLE` / `KICK_CHANNEL_SLUG`, the games (MLBB, …) and nothing else — no demo viewers, videos, giveaways or events.
+- Frontend with `NEXT_PUBLIC_ENABLE_DEMO=false` never shows mock data: unreachable API → empty states / "түр ажиллахгүй байна" messages.
+
+### Real channels and video import
+
+Saftaz: YouTube channel id `UCq893wRYZjtutVgpcAN0EKg`, Kick slug `saftaz` (production defaults).
+Videos are imported automatically from the public YouTube RSS feed (`https://www.youtube.com/feeds/videos.xml?channel_id=<id>`, no API key) every 30 min and on boot; `POST /videos/sync` (STREAMER/ADMIN) runs it now → `{ added: number; updated: number }`. Imported videos keep admin edits (title/category); with `YOUTUBE_API_KEY` set, duration and views are filled and Shorts (≤ 60 s) become `CLIP`.

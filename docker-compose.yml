@@ -1,29 +1,57 @@
-# Production stack: Nginx -> Next.js frontend + NestJS backend -> PostgreSQL
-# Usage on the server:  cp .env.example .env  (fill values)  &&  docker compose up -d --build
+# PRODUCTION stack: Cloudflare -> Nginx (:443) -> Next.js frontend + NestJS backend -> PostgreSQL
+#
+# First time on the server (see docs/LAUNCH.md):
+#   cp .env.example .env                       # fill in real values; never commit .env
+#   docker compose build
+#   docker compose --profile setup run --rm setup   # migrations + production seed (real streamer only)
+#   docker compose up -d
+# Updates:  git pull && docker compose up -d --build   (the backend applies new migrations on start)
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  # One-off: `docker compose --profile setup run --rm setup` (migrations + production seed).
+  setup:
+    profiles: ["setup"]
+    build:
+      context: ./saftaz-backend
+      target: tools
+    env_file: .env
+    environment:
+      SEED_MODE: prod
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   backend:
     build: ./saftaz-backend
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    logging: *logging
+    env_file: .env
     environment:
+      NODE_ENV: production
       PORT: 4000
+      DEV_LOGIN_ENABLED: "false"
     depends_on:
       postgres:
         condition: service_healthy
@@ -32,29 +60,41 @@ services:
     build:
       context: ./saftaz-frontend
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+        NEXT_PUBLIC_SITE_URL: ${FRONTEND_URL:?set FRONTEND_URL in .env}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?set NEXT_PUBLIC_API_URL in .env}
+        NEXT_PUBLIC_ENABLE_DEMO: "false"
+        NEXT_PUBLIC_DEV_LOGIN: "false"
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+        NEXT_PUBLIC_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
     restart: unless-stopped
+    logging: *logging
     environment:
       NODE_ENV: production
       PORT: 3000
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      API_INTERNAL_URL: http://backend:4000/api/v1   # server-side rendering talks to the backend directly
     depends_on:
       - backend
 
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
+    logging: *logging
     ports:
-      - "${NGINX_PORT:-80}:80"
+      - "${NGINX_HTTP_PORT:-80}:80"
+      - "${NGINX_HTTPS_PORT:-443}:443"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/snippets:/etc/nginx/snippets:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
     depends_on:
       - frontend
       - backend
 
+  # Daily database dump to ./backups (kept KEEP_DAYS days). Restore: scripts/restore-backup.sh
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
+    logging: *logging
     volumes:
       - ./backups:/backups
       - ./scripts/backup.sh:/backup.sh:ro
