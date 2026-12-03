@@ -1,0 +1,82 @@
+﻿# Start the whole SAFTAZ site locally on Windows (needs Docker Desktop).
+# Usage (from the project folder):   powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1
+# Wipe the local database and start fresh:   ... start-local.ps1 -Reset
+# Stop everything:                           ... start-local.ps1 -Stop
+
+param([switch]$Reset, [switch]$Stop)
+
+$ErrorActionPreference = "Stop"
+Set-Location (Join-Path $PSScriptRoot "..")
+$compose = @("compose", "-f", "docker-compose.local.yml")
+
+if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+  $dockerBin = "C:\Program Files\Docker\Docker\resources\bin"
+  if (Test-Path "$dockerBin\docker.exe") { $env:Path += ";$dockerBin" }
+  else {
+    Write-Host "Docker олдсонгүй. Docker Desktop суулгана уу: https://www.docker.com/products/docker-desktop/" -ForegroundColor Red
+    exit 1
+  }
+}
+
+if ($Stop) {
+  & docker @compose down
+  exit $LASTEXITCODE
+}
+
+# Start Docker Desktop if the engine is not running yet.
+& docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+  $desktop = "C:\Program Files\Docker\Docker\Docker Desktop.exe"
+  if (Test-Path $desktop) {
+    Write-Host "Docker Desktop-ийг асааж байна..." -ForegroundColor Cyan
+    Start-Process $desktop
+    for ($i = 0; $i -lt 60; $i++) {
+      Start-Sleep -Seconds 3
+      & docker info *> $null
+      if ($LASTEXITCODE -eq 0) { break }
+    }
+  }
+  & docker info *> $null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "Docker Desktop ажиллахгүй байна. Docker Desktop-оо нээгээд дахин оролдоно уу." -ForegroundColor Red
+    exit 1
+  }
+}
+
+if ($Reset) {
+  Write-Host "Локал database-ийг устгаж байна..." -ForegroundColor Yellow
+  & docker @compose down -v
+}
+
+Write-Host "Build хийж, асааж байна (анх удаа 5-10 минут болно)..." -ForegroundColor Cyan
+& docker @compose up --build -d
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "Асаахад алдаа гарлаа. Log:" -ForegroundColor Red
+  & docker @compose logs --tail 80
+  exit $LASTEXITCODE
+}
+
+Write-Host "Сайт бэлэн болохыг хүлээж байна..." -ForegroundColor Cyan
+$ok = $false
+for ($i = 0; $i -lt 90; $i++) {
+  try {
+    $r = Invoke-WebRequest -Uri "http://localhost:3100" -UseBasicParsing -TimeoutSec 3
+    if ($r.StatusCode -eq 200) { $ok = $true; break }
+  } catch { }
+  Start-Sleep -Seconds 2
+}
+
+if ($ok) {
+  Write-Host ""
+  Write-Host "  Вебсайт:   http://localhost:3100" -ForegroundColor Green
+  Write-Host "  API docs:  http://localhost:4100/api/docs" -ForegroundColor Green
+  Write-Host "  Нэвтрэх:   /login -> 'Локал туршилт' -> Admin эсвэл Viewer" -ForegroundColor Green
+  Write-Host ""
+  Write-Host "  Log харах:  docker compose -f docker-compose.local.yml logs -f"
+  Write-Host "  Зогсоох:    powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1 -Stop"
+  Start-Process "http://localhost:3100"
+} else {
+  Write-Host "Сайт асахгүй байна. Log:" -ForegroundColor Red
+  & docker @compose logs --tail 80
+  exit 1
+}

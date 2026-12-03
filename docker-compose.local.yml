@@ -1,0 +1,85 @@
+# Run the whole SAFTAZ site on your own computer (Docker Desktop):
+#   powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1
+# or directly:
+#   docker compose -f docker-compose.local.yml up --build -d
+#
+#   Website   http://localhost:3100
+#   API       http://localhost:4100/api/v1   (Swagger: http://localhost:4100/api/docs)
+#   Database  localhost:5433  (user saftaz / password saftaz_local / db saftaz)
+#
+# Ports 3100/4100/5433 are used so the site can run next to other projects that use 3000/4000/5432.
+# Demo data is loaded automatically. /login shows "Локал туршилт" buttons (Admin / Viewer).
+# Stop: docker compose -f docker-compose.local.yml down     (add -v to wipe the database)
+name: saftaz-local
+
+x-backend-env: &backend-env
+  NODE_ENV: development
+  PORT: 4000
+  DATABASE_URL: postgresql://saftaz:saftaz_local@postgres:5432/saftaz?schema=public
+  JWT_SECRET: local-only-jwt-secret-change-me
+  ENCRYPTION_KEY: bG9jYWwtb25seS1lbmNyeXB0aW9uLWtleS0zMmJ5dGU=
+  FRONTEND_URL: http://localhost:3100
+  BACKEND_URL: http://localhost:4100
+  ADMIN_EMAILS: admin@saftaz.mn
+  DEV_LOGIN_ENABLED: "true"
+  STREAM_SYNC_ENABLED: "false"
+  DEFAULT_STREAMER_SLUG: saftaz
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: saftaz
+      POSTGRES_PASSWORD: saftaz_local
+      POSTGRES_DB: saftaz
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata-local:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saftaz -d saftaz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # One-off: apply migrations + load demo data, then exit.
+  seed:
+    build:
+      context: ./saftaz-backend
+      target: tools
+    environment: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build: ./saftaz-backend
+    environment:
+      <<: *backend-env
+      SKIP_MIGRATIONS: "true"
+    ports:
+      - "127.0.0.1:4100:4000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./saftaz-frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4100/api/v1
+        NEXT_PUBLIC_SITE_URL: http://localhost:3100
+        NEXT_PUBLIC_DEV_LOGIN: "true"
+        NEXT_PUBLIC_ENABLE_DEMO: "false"
+    environment:
+      API_INTERNAL_URL: http://backend:4000/api/v1   # server-side rendering talks to the backend container
+    ports:
+      - "127.0.0.1:3100:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata-local:

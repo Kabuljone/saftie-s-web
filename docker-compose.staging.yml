@@ -1,0 +1,17 @@
+# Staging overrides (QA / UAT), deployed from the `develop` branch.
+#   cp .env.example .env.staging   (own DB password, own OAuth apps, FRONTEND_URL=https://staging.saftaz.mn ...)
+#   docker compose -p saftaz-staging --env-file .env.staging -f docker-compose.yml -f docker-compose.staging.yml up -d --build
+# On the same server as production, set NGINX_PORT=8080 in .env.staging.
+services:
+  backend:
+    env_file: !override
+      - path: .env.staging
+        required: false
+    environment:
+      NODE_ENV: production
+      STREAM_SYNC_ENABLED: "false"   # save YouTube/Twitch quota; use POST /streams/sync manually
+  nginx:
+    volumes: !override
+      - ./nginx/nginx.staging.conf:/etc/nginx/conf.d/default.conf:ro
+  backup:
+    entrypoint: ["/bin/sh", "-c", "sleep infinity"]   # no backups for staging data

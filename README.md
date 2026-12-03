@@ -31,18 +31,36 @@ saftie-s-web/
 
 API-ийн дэлгэрэнгүй: [docs/API_CONTRACT.md](docs/API_CONTRACT.md). Ажиллаж буй backend дээр Swagger: `/api/docs`.
 
-## Локал орчинд ажиллуулах (Development)
+## Компьютер дээрээ бүтэн сайтыг ажиллуулах (Docker)
 
-Шаардлага: Node.js 22, PostgreSQL 16 (эсвэл Docker).
+Шаардлага: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows дээр WSL2-тэй).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1          # build + асаах, browser нээнэ
+powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1 -Reset   # database-ийг цэвэрлээд дахин эхлэх
+powershell -ExecutionPolicy Bypass -File .\scripts\start-local.ps1 -Stop    # зогсоох
+```
+
+| | Хаяг |
+|---|---|
+| Вебсайт | http://localhost:3100 |
+| API / Swagger | http://localhost:4100/api/v1 · http://localhost:4100/api/docs |
+| Database | `localhost:5433` (saftaz / saftaz_local / saftaz) |
+
+Demo өгөгдөл автоматаар орно. `/login` → **Локал туршилт** → *Admin-аар нэвтрэх* эсвэл *Viewer-ээр нэвтрэх* (Google/Discord түлхүүргүйгээр бүх хуудсыг шалгах боломжтой).
+Mac/Linux дээр: `docker compose -f docker-compose.local.yml up --build -d`.
+
+## Код хөгжүүлэх (Development)
+
+Шаардлага: Node.js 22+, Docker (database-д).
 
 ```bash
-# 1. Database
-docker run -d --name saftaz-db -e POSTGRES_USER=saftaz -e POSTGRES_PASSWORD=saftaz \
-  -e POSTGRES_DB=saftaz -p 5432:5432 postgres:16-alpine
+# 1. Database (5434 порт)
+docker run -d --name saftaz-dev-db -e POSTGRES_USER=saftaz -e POSTGRES_PASSWORD=saftaz_dev   -e POSTGRES_DB=saftaz_dev -p 127.0.0.1:5434:5432 postgres:16-alpine
 
 # 2. Backend  → http://localhost:4000/api/v1  (Swagger: /api/docs)
 cd saftaz-backend
-cp .env.example .env          # DATABASE_URL, JWT_SECRET, ENCRYPTION_KEY ... бөглөх
+cp .env.example .env          # DATABASE_URL=postgresql://saftaz:saftaz_dev@localhost:5434/saftaz_dev, JWT_SECRET, ENCRYPTION_KEY ...
 npm install
 npx prisma migrate dev
 npx prisma db seed
@@ -74,13 +92,23 @@ Database-ийг `backup` сервис өдөр бүр `./backups/` руу хад
 | api.saftaz.mn | Backend API |
 | admin.saftaz.mn | Admin Panel (эсвэл `saftaz.mn/admin`) |
 
+## Орчнууд (Development / Staging / Production)
+
+| Орчин | Branch | Domain | Ажиллуулах |
+|---|---|---|---|
+| Development | дурын | localhost | дээрх заавар |
+| Staging (QA, UAT) | `develop` | staging.saftaz.mn, api.staging.saftaz.mn | `docker compose -p saftaz-staging --env-file .env.staging -f docker-compose.yml -f docker-compose.staging.yml up -d --build` |
+| Production | `main` | saftaz.mn, api.saftaz.mn | `docker compose up -d --build` |
+
+Staging нь өөрийн database, OAuth app, `.env.staging`-тэй. Production-тай нэг сервер дээр байвал `.env.staging`-д `NGINX_PORT=8080` тавина. Staging-ийг Cloudflare Access-ээр хамгаалж зөвхөн багийнхан үзэх боломжтой болгоно.
+
 ## CI/CD
 
 `.github/workflows/ci.yml`: push / PR бүрд backend (migrate, lint, build, test, e2e) болон frontend (lint, build) шалгана.
-`main` руу push хийхэд автомат deploy хийх бол repository дээр:
+Автомат deploy (repository → Settings → Secrets and variables → Actions):
 
-- Variable: `DEPLOY_ENABLED=true`
-- Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`
+- Production (`main`): variable `DEPLOY_ENABLED=true`, secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_PATH`
+- Staging (`develop`): variable `STAGING_DEPLOY_ENABLED=true`, secrets `STAGING_HOST`, `STAGING_USER`, `STAGING_SSH_KEY`, `STAGING_PATH`
 
 ## Гадаад API тохиргоо
 

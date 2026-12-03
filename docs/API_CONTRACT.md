@@ -75,3 +75,36 @@ Admin (ADMIN only): `GET /admin/dashboard` → `{ users: number; viewers: number
 `GET /admin/users?q=&role=`, `PATCH /admin/users/:id/role` `{ role }`, `GET /admin/audit-logs`, `GET /admin/analytics` → `{ signupsByDay: {date:string;count:number}[]; pointsByDay: {date:string;amount:number}[]; topVideos: Video[] }`.
 
 Swagger UI at `/api/docs`.
+
+## Phase 2 additions
+
+### Earning points (VIEWER+)
+
+| Method | Endpoint | Notes |
+|---|---|---|
+| GET | /community/checkin | `{ checkedInToday: boolean; streak: number; reward: number; nextAt: string }` (`nextAt` = next Ulaanbaatar midnight, ISO; `reward` = what today's check-in gives / gave) |
+| POST | /community/checkin | Once per calendar day (Asia/Ulaanbaatar, UTC+8). Reward 50, +10 per consecutive streak day, max 100. Returns `{ awarded: number; balance: number; streak: number }`. 409 if already checked in today. |
+| POST | /community/watch/heartbeat | Body `{ streamId: string }`. Call every 60 s while the viewer is on /live and the stream is LIVE. Awards 1 point per accepted heartbeat (≈60/hour), max 240 per day; heartbeats closer than 50 s to the last accepted one are ignored (`awarded: 0`). 409 if the stream is not LIVE, 404 if it doesn't exist. Returns `{ awarded: number; balance: number; todayTotal: number; dailyCap: number }`. |
+
+Point reasons stored in point_transactions: `daily_checkin`, `watch_live` (one `watch_live` row per viewer per day; its amount grows with each heartbeat). The UI maps reason codes to Mongolian labels.
+
+### Uploads (STREAMER/ADMIN)
+
+`POST /uploads/presign` body `{ filename: string; contentType: string; size: number; folder: 'thumbnails'|'giveaways'|'events'|'avatars' }` (`size` in bytes, required) → `{ uploadUrl: string; publicUrl: string; key: string; expiresIn: number }`. Content-Type and Content-Length are signed into the URL; the client PUTs the file to `uploadUrl` with exactly that Content-Type, then saves `publicUrl` on the entity. Images only (jpeg/png/webp/gif), max 5 MB. 503 when R2 is not configured.
+
+### Real-time (Socket.IO)
+
+Namespace `/realtime` on the API origin (path `/socket.io`), `withCredentials: true`. Authenticated sockets (cookie `saftaz_at` or `auth.token`) join room `user:<id>`.
+Server → client events:
+- `stream.status` → `CurrentStream` payload (same shape as `GET /streams/current`), emitted when LIVE/OFFLINE changes.
+- `notification` → `Notification`, to the user's room only.
+- `points.updated` → `{ balance: number; delta: number; reason: string }`, to the user's room only, on every balance change.
+- `giveaway.drawn` → `{ giveawayId: string; winners: Pick<User,'id'|'username'|'avatarUrl'>[] }`, broadcast.
+
+### Development login
+
+`POST /auth/dev-login` body `{ email: string; username: string }` → sets session cookies, returns `{ user, accessToken, refreshToken }`. Only when `NODE_ENV != production` and `DEV_LOGIN_ENABLED=true`, otherwise 404. Users whose email is in `ADMIN_EMAILS` get ADMIN.
+
+### Monitoring
+
+Both apps send errors to Sentry only when `SENTRY_DSN` (backend) / `NEXT_PUBLIC_SENTRY_DSN` (frontend) is set; otherwise Sentry is fully disabled.
