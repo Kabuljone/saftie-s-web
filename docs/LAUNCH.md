@@ -88,6 +88,7 @@ chmod 600 .env
 docker compose build
 docker compose --profile setup run --rm setup   # migrations + real streamer, channels and games (no demo data)
 docker compose up -d
+sh scripts/warm-cache.sh                        # refresh pages pre-rendered during the build
 docker compose ps                               # all "healthy"/"running"
 ```
 
@@ -122,7 +123,7 @@ Every push to `main` then runs the tests, and if they pass, pulls, rebuilds, res
 ## 8. Running it
 
 - **Logs:** `docker compose logs -f backend` (or `frontend`, `nginx`).
-- **Update by hand:** `git pull && docker compose up -d --build`.
+- **Update by hand:** `git pull && docker compose up -d --build && sh scripts/warm-cache.sh`.
 - **Backups:** daily into `/srv/saftaz/backups` (14 days). Copy them off the server regularly (e.g. `rclone` to R2 or download weekly) — a backup on the same disk doesn't survive losing the server.
 - **Restore:** `scripts/restore-backup.sh backups/<file>.sql.gz` (asks for confirmation; `--verify` only tests).
 - **Cloudflare IP list** (for real visitor IPs): `scripts/update-cloudflare-ips.sh` every few months.

@@ -85,6 +85,7 @@ jobs:
             docker compose up -d --build
             for i in $(seq 1 30); do docker compose exec -T backend node -e "fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" && break; sleep 5; done
             docker compose exec -T backend node -e "fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+            sh scripts/warm-cache.sh
             docker image prune -f
 
   deploy-staging:
@@ -104,4 +105,5 @@ jobs:
             cd ${{ secrets.STAGING_PATH }}
             git fetch origin develop && git checkout develop && git pull --ff-only
             docker compose -p saftaz-staging --env-file .env.staging -f docker-compose.yml -f docker-compose.staging.yml up -d --build
+            sh scripts/warm-cache.sh -p saftaz-staging --env-file .env.staging -f docker-compose.yml -f docker-compose.staging.yml
             docker image prune -f
