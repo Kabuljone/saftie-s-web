@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { useAsync } from "@/hooks/use-async";
 import { useAuth } from "@/hooks/use-auth";
 import { categoryLabels, compactNumber, formatShortDate } from "@/lib/utils";
-import { createVideo, deleteVideo, fetchVideos, updateVideo, type VideoInput } from "@/services/client";
+import { createVideo, deleteVideo, fetchVideos, syncVideos, updateVideo, type VideoInput } from "@/services/client";
 import type { Video, VideoCategory } from "@/types";
 import { ErrorNote, Panel, Td, Th } from "./common";
 import { ImageUpload } from "./image-upload";
@@ -23,6 +23,27 @@ export function VideosTab() {
   const [form, setForm] = useState<VideoInput>(empty);
   const [actionError, setActionError] = useState<unknown>(null);
   const [saving, setSaving] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncNote, setSyncNote] = useState<string | null>(null);
+
+  async function sync() {
+    setSyncing(true);
+    setSyncNote(null);
+    setActionError(null);
+    try {
+      if (demo) {
+        setSyncNote("Demo горим: YouTube-ээс татах боломжгүй.");
+      } else {
+        const r = await syncVideos();
+        await reload();
+        setSyncNote(r.created + r.updated === 0 ? `Шинэ видео алга (${r.fetched} шалгасан).` : `${r.created} шинэ видео нэмэгдэж, ${r.updated} шинэчлэгдлээ.`);
+      }
+    } catch (err) {
+      setActionError(err);
+    } finally {
+      setSyncing(false);
+    }
+  }
 
   function open(v: Video | "new") {
     setEditing(v);
@@ -72,7 +93,21 @@ export function VideosTab() {
 
   return (
     <>
-      <Panel title="Видео удирдах" actions={<Button size="sm" onClick={() => open("new")}><Plus /> Видео нэмэх</Button>}>
+      <Panel
+        title="Видео удирдах"
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" onClick={() => void sync()} disabled={syncing}>
+              {syncing ? <Loader2 className="animate-spin" /> : <RefreshCw />} Видео синк
+            </Button>
+            <Button size="sm" onClick={() => open("new")}><Plus /> Видео нэмэх</Button>
+          </div>
+        }
+      >
+        <p className="border-b border-border px-5 py-3 text-xs text-muted">
+          YouTube сувгийн шинэ видео 30 минут тутам автоматаар орж ирнэ. «Видео синк» нь одоо шууд татна. Таны засварласан гарчиг, ангилал хадгалагдана.
+        </p>
+        {syncNote && <p className="mx-5 mt-4 rounded-[var(--radius-control)] bg-accent/10 px-4 py-3 text-sm text-accent" role="status">{syncNote}</p>}
         <ErrorNote error={error ?? (!editing ? actionError : null)} />
         <div data-lenis-prevent className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-sm">
@@ -113,7 +148,7 @@ export function VideosTab() {
             <Input id="v-title" required maxLength={200} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           </div>
           <div>
-            <Label htmlFor="v-url">Видео холбоос (YouTube / Twitch)</Label>
+            <Label htmlFor="v-url">Видео холбоос (YouTube / Kick)</Label>
             <Input id="v-url" type="url" required value={form.videoUrl} onChange={(e) => setForm({ ...form, videoUrl: e.target.value })} placeholder="https://www.youtube.com/watch?v=..." />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">

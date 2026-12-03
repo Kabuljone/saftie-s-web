@@ -4,6 +4,7 @@ import type { SocialLink } from "@/types";
 
 const tone: Record<string, string> = {
   youtube: "hover:border-[#ff4d4d]/60",
+  kick: "hover:border-[#53FC18]/60",
   twitch: "hover:border-[#a970ff]/60",
   discord: "hover:border-[#7289ff]/60",
   facebook: "hover:border-[#4d8dff]/60",

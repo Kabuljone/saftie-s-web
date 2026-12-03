@@ -3,17 +3,21 @@ import { LivePlayer } from "@/components/live/live-player";
 import { CountUp } from "@/components/motion/count-up";
 import { LiveStatusBadge } from "@/components/live/live-status";
 import { ButtonLink } from "@/components/ui/button";
-import { mockStreamerStats } from "@/lib/mock-data";
-import { compactNumber } from "@/lib/utils";
-import type { CurrentStream, Streamer } from "@/types";
+import { statItems } from "@/lib/stats";
+import type { CurrentStream, Streamer, StreamerStats } from "@/types";
 
-export function Hero({ streamer, current }: { streamer: Streamer; current: CurrentStream }) {
-  const stats = [
-    { label: "Followers", value: compactNumber(mockStreamerStats.followers) },
-    { label: "Subscribers", value: compactNumber(mockStreamerStats.subscribers) },
-    { label: "Стриймсэн цаг", value: compactNumber(mockStreamerStats.hoursStreamed) },
-    { label: "Community", value: compactNumber(mockStreamerStats.communityMembers) },
-  ];
+export function Hero({
+  streamer,
+  current,
+  stats: streamerStats,
+  tagline,
+}: {
+  streamer: Streamer;
+  current: CurrentStream;
+  stats: StreamerStats | null;
+  tagline: string;
+}) {
+  const stats = statItems(streamerStats);
   return (
     <section className="relative overflow-hidden">
       <div className="bg-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
@@ -24,7 +28,7 @@ export function Hero({ streamer, current }: { streamer: Streamer; current: Curre
         <div data-hero="text">
           <div className="flex flex-wrap items-center gap-3">
             <LiveStatusBadge initial={current} withViewers />
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">MLBB · Mythic Glory</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">{tagline}</span>
           </div>
           <h1 className="mt-6 font-display text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl xl:text-7xl">
             <span className="text-gradient shine">{streamer.displayName.toUpperCase()}</span>
@@ -40,6 +44,7 @@ export function Hero({ streamer, current }: { streamer: Streamer; current: Curre
               <Users /> Community-д нэгдэх
             </ButtonLink>
           </div>
+          {stats.length > 0 && (
           <dl className="mt-10 grid max-w-lg grid-cols-2 gap-4 sm:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label}>
@@ -50,11 +55,12 @@ export function Hero({ streamer, current }: { streamer: Streamer; current: Curre
               </div>
             ))}
           </dl>
+          )}
         </div>
 
         <div className="relative" data-hero="media">
           <div className="absolute -inset-3 rounded-[24px] bg-gradient-to-br from-primary/40 via-transparent to-accent/30 opacity-60 blur-xl" />
-          <LivePlayer current={current} className="hero-float relative shadow-2xl" />
+          <LivePlayer current={current} channels={streamer.channels} className="hero-float relative shadow-2xl" />
         </div>
       </div>
     </section>

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { Gamepad2, Heart, Mail, Trophy } from "lucide-react";
+import { Gamepad2, Heart, Mail, Radio } from "lucide-react";
 import { GameStatsGrid } from "@/components/gaming/game-stats-grid";
 import { WordReveal } from "@/components/motion/word-reveal";
 import { LogoMark } from "@/components/shared/logo";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { SocialIcon, socialLabels } from "@/components/shared/social-icon";
-import { mockStreamerStats } from "@/lib/mock-data";
 import { siteConfig } from "@/lib/config";
-import { compactNumber } from "@/lib/utils";
-import { getGameStats, getStreamer } from "@/services/public";
+import { statItems } from "@/lib/stats";
+import { getGameStats, getStreamer, getStreamerStats } from "@/services/public";
 
 export const metadata: Metadata = {
   title: "Тухай",
@@ -17,13 +16,14 @@ export const metadata: Metadata = {
 };
 
 const highlights = [
-  { icon: Trophy, title: "Mythic Glory", text: "Олон season дараалан Mythic Glory rank-д хүрсэн jungle main." },
-  { icon: Gamepad2, title: "2,000+ цаг LIVE", text: "Долоо хоногт 5–6 удаа ranked болон community стрийм." },
+  { icon: Gamepad2, title: "Mobile Legends", text: "Ranked тоглолт, hero-ийн заавар, draft-ийн зөвлөгөө." },
+  { icon: Radio, title: "YouTube & Kick LIVE", text: "Шууд дамжуулалтыг YouTube болон Kick дээр зэрэг үзээрэй." },
   { icon: Heart, title: "Community first", text: "Custom match, тэмцээн, giveaway-гээр үзэгчидтэйгээ ойр байдаг." },
 ];
 
 export default async function AboutPage() {
-  const [streamer, stats] = await Promise.all([getStreamer(), getGameStats()]);
+  const [streamer, stats, streamerStats] = await Promise.all([getStreamer(), getGameStats(), getStreamerStats()]);
+  const figures = statItems(streamerStats);
   return (
     <>
       <section className="relative overflow-hidden border-b border-border">
@@ -36,19 +36,17 @@ export default async function AboutPage() {
           <div className="text-center md:text-left">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Streamer Profile</p>
             <h1 className="mt-2 font-display text-4xl font-bold sm:text-5xl">{streamer.displayName}</h1>
-            <WordReveal className="mx-auto mt-4 max-w-2xl text-muted md:mx-0" text={streamer.bio} />
-            <dl className="mt-6 flex flex-wrap justify-center gap-6 md:justify-start">
-              {[
-                ["Followers", mockStreamerStats.followers],
-                ["Subscribers", mockStreamerStats.subscribers],
-                ["Community", mockStreamerStats.communityMembers],
-              ].map(([k, v]) => (
-                <div key={k as string}>
-                  <dt className="text-xs text-muted">{k}</dt>
-                  <dd className="font-display text-2xl font-bold">{compactNumber(v as number)}</dd>
-                </div>
-              ))}
-            </dl>
+            {streamer.bio && <WordReveal className="mx-auto mt-4 max-w-2xl text-muted md:mx-0" text={streamer.bio} />}
+            {figures.length > 0 && (
+              <dl className="mt-6 flex flex-wrap justify-center gap-6 md:justify-start">
+                {figures.map((f) => (
+                  <div key={f.label}>
+                    <dt className="text-xs text-muted">{f.label}</dt>
+                    <dd className="font-display text-2xl font-bold">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
         </div>
       </section>

@@ -3,6 +3,7 @@
 import { Bell, CheckCheck, Gift, LayoutDashboard, LogOut } from "lucide-react";
 import { CheckinCard } from "@/components/community/checkin-card";
 import { MyPoints } from "@/components/community/my-points";
+import { AccountSettings } from "@/components/profile/account-settings";
 import { Avatar } from "@/components/shared/avatar";
 import { EmptyState } from "@/components/shared/empty-state";
 import { TimeAgo } from "@/components/shared/time-ago";
@@ -68,6 +69,7 @@ export function ProfileView() {
         <div className="space-y-6">
           <CheckinCard />
           <MyPoints />
+          <AccountSettings />
         </div>
         <div className="space-y-6">
           <Card id="notifications" className="scroll-mt-24">

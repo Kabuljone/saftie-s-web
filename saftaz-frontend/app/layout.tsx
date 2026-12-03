@@ -2,13 +2,14 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Unbounded } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { SiteNotices } from "@/components/layout/site-notices";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { AuthProvider } from "@/hooks/use-auth";
 import { PointsProvider } from "@/hooks/use-points";
 import { RealtimeProvider } from "@/hooks/use-realtime";
 import { siteConfig } from "@/lib/config";
-import { getCurrentStream, getStreamer } from "@/services/public";
+import { getApiStatus, getCurrentStream, getStreamer } from "@/services/public";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin", "cyrillic"] });
@@ -38,7 +39,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const [current, streamer] = await Promise.all([getCurrentStream(), getStreamer()]);
+  const [current, streamer, apiUp] = await Promise.all([getCurrentStream(), getStreamer(), getApiStatus()]);
   return (
     <html lang="mn" className={`${geist.variable} ${unbounded.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
@@ -58,6 +59,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             Агуулга руу шилжих
           </a>
           <SiteHeader live={current.live} />
+          <SiteNotices apiDown={!apiUp && !siteConfig.enableDemo} />
           <main id="main" className="flex-1">
             {children}
           </main>

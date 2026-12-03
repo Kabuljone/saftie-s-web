@@ -1,9 +1,13 @@
 import { Gamepad2, Swords, Trophy } from "lucide-react";
 import { CountUp } from "@/components/motion/count-up";
+import { EmptyState } from "@/components/shared/empty-state";
 import { gradientFor } from "@/lib/utils";
 import type { GameStat } from "@/types";
 
 export function GameStatsGrid({ stats }: { stats: GameStat[] }) {
+  if (stats.length === 0) {
+    return <EmptyState title="Тоглоомын статистик удахгүй нэмэгдэнэ" description="Rank, win rate-ийг admin самбараас оруулна." />;
+  }
   return (
     <div className="grid gap-5 md:grid-cols-3">
       {stats.map((s) => (

@@ -19,8 +19,15 @@ import type {
   Role,
   SaftazEvent,
   User,
+  Game,
+  GameStat,
+  GameStatInput,
+  Streamer,
+  StreamerChannels,
+  UsernameAvailability,
   Video,
   VideoCategory,
+  VideoSyncResult,
 } from "@/types";
 import { siteConfig } from "@/lib/config";
 import { ApiError, ApiUnavailableError, apiGet, apiGetPage, apiRequest, paginate } from "./api";
@@ -34,7 +41,8 @@ async function orDemo<T>(demo: boolean, load: () => Promise<T>, fallback: () => 
   try {
     return await load();
   } catch (err) {
-    if (demo && err instanceof ApiUnavailableError) return fallback();
+    // Mock data only in demo builds; production (NEXT_PUBLIC_ENABLE_DEMO=false) surfaces the error.
+    if (demo && siteConfig.enableDemo && err instanceof ApiUnavailableError) return fallback();
     throw err;
   }
 }
@@ -185,3 +193,23 @@ export const updateEvent = (id: string, body: Partial<EventInput>) =>
 export const deleteEvent = (id: string) => apiRequest<null>(`/events/${id}`, { method: "DELETE" });
 
 export const syncStreams = () => apiRequest<unknown>("/streams/sync", { method: "POST" });
+
+// ---- Sign-up / account ----
+export const checkUsername = (username: string) =>
+  apiGet<UsernameAvailability>("/users/username-available", { username });
+export const onboard = (username: string) =>
+  apiRequest<User>("/users/me/onboard", { method: "POST", body: { username, acceptTerms: true } }).then((r) => r.data);
+export const updateMe = (body: { username?: string }) =>
+  apiRequest<User>("/users/me", { method: "PATCH", body }).then((r) => r.data);
+export const deleteMe = () => apiRequest<null>("/users/me", { method: "DELETE" });
+
+// ---- Admin: channels, game stats, video import ----
+export const fetchStreamer = () => apiGet<Streamer>(`/streamers/${siteConfig.streamerSlug}`);
+export const fetchStreamerGameStats = () => apiGet<GameStat[]>(`/streamers/${siteConfig.streamerSlug}/game-stats`);
+export const fetchGames = () => apiGet<Game[]>("/games");
+export const putChannels = (streamerId: string, body: Partial<StreamerChannels>) =>
+  apiRequest<Streamer>(`/streamers/${streamerId}/channels`, { method: "PUT", body }).then((r) => r.data);
+export const putGameStats = (streamerId: string, items: GameStatInput[]) =>
+  apiRequest<GameStat[]>(`/streamers/${streamerId}/game-stats`, { method: "PUT", body: { items } }).then((r) => r.data);
+export const syncVideos = () =>
+  apiRequest<VideoSyncResult>("/videos/sync", { method: "POST", query: { streamer: siteConfig.streamerSlug } }).then((r) => r.data);

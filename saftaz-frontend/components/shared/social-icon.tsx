@@ -9,6 +9,8 @@ const paths: Record<SocialPlatform, React.ReactNode> = {
       <path d="m10 9 5 3-5 3Z" fill="var(--color-bg)" />
     </>
   ),
+  // Generic blocky "K" in Kick green (a simple glyph, not Kick's logo file).
+  kick: <path d="M4 3h5v5h2V6h2V3h7v6h-2v2h-2v2h2v2h2v6h-7v-3h-2v-2H9v5H4Z" fill="#53FC18" />,
   twitch: <path d="M4 3h17v11l-5 5h-4l-3 3H7v-3H3V6Zm5 4v5h2V7Zm5 0v5h2V7Z" fillRule="evenodd" />,
   facebook: <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5Z" />,
   instagram: (
@@ -26,6 +28,7 @@ const paths: Record<SocialPlatform, React.ReactNode> = {
 
 export const socialLabels: Record<SocialPlatform, string> = {
   youtube: "YouTube",
+  kick: "Kick",
   twitch: "Twitch",
   facebook: "Facebook",
   instagram: "Instagram",

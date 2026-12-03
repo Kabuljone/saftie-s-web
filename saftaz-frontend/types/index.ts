@@ -7,12 +7,14 @@ export interface User {
   username: string;
   avatarUrl: string | null;
   role: Role;
+  /** False until the viewer picks a username and accepts the terms on /welcome. */
+  onboarded: boolean;
   createdAt: string;
 }
 
 export type PublicUser = Pick<User, "id" | "username" | "avatarUrl">;
 
-export type SocialPlatform = "youtube" | "twitch" | "facebook" | "instagram" | "tiktok" | "discord";
+export type SocialPlatform = "youtube" | "kick" | "twitch" | "facebook" | "instagram" | "tiktok" | "discord";
 
 export interface SocialLink {
   platform: SocialPlatform;
@@ -28,9 +30,27 @@ export interface Streamer {
   avatarUrl: string | null;
   bannerUrl: string | null;
   socials: SocialLink[];
+  channels: StreamerChannels;
 }
 
-export type StreamPlatform = "youtube" | "twitch";
+export interface StreamerChannels {
+  youtubeChannelId: string | null;
+  youtubeHandle: string | null;
+  kickSlug: string | null;
+}
+
+/** GET /streamers/:slug/stats — null = unknown (the UI hides it, never invents a number). */
+export interface StreamerStats {
+  youtubeSubscribers: number | null;
+  youtubeViews: number | null;
+  youtubeVideos: number | null;
+  kickFollowers: number | null;
+  hoursStreamed: number;
+  communityMembers: number;
+  updatedAt: string | null;
+}
+
+export type StreamPlatform = "youtube" | "kick" | "twitch";
 export type StreamStatus = "LIVE" | "OFFLINE" | "SCHEDULED";
 
 export interface Stream {
@@ -51,7 +71,7 @@ export interface Stream {
 export interface CurrentStream {
   live: boolean;
   stream: Stream | null;
-  platforms: { youtube: Stream | null; twitch: Stream | null };
+  platforms: { youtube: Stream | null; kick: Stream | null; twitch: Stream | null };
 }
 
 export type VideoCategory = "HIGHLIGHT" | "VOD" | "CLIP" | "GUIDE";
@@ -63,7 +83,7 @@ export interface Video {
   description: string | null;
   videoUrl: string;
   thumbnailUrl: string | null;
-  platform: "youtube" | "twitch" | "other";
+  platform: "youtube" | "kick" | "twitch" | "other";
   category: VideoCategory;
   durationSec: number | null;
   viewCount: number;
@@ -84,6 +104,13 @@ export interface GameStat {
   winRate: number | null;
   mainRole: string | null;
   matches: number | null;
+  topHeroes: TopHero[];
+}
+
+export interface TopHero {
+  name: string;
+  matches: number | null;
+  winRate: number | null;
 }
 
 export type HeroRole = "Tank" | "Fighter" | "Assassin" | "Mage" | "Marksman" | "Support";
@@ -183,6 +210,8 @@ export interface ApiEnvelope<T> {
   data: T;
   message: string;
   meta?: PageMeta;
+  /** Machine-readable error code, e.g. USERNAME_TAKEN, ONBOARDING_REQUIRED. */
+  code?: string;
   errors?: unknown[];
 }
 
@@ -233,4 +262,30 @@ export interface PointsUpdatedEvent {
 export interface GiveawayDrawnEvent {
   giveawayId: string;
   winners: PublicUser[];
+}
+
+// ---- Phase 3: sign-up, account, admin ----
+
+export type UsernameUnavailableReason = "taken" | "invalid" | "reserved";
+
+export interface UsernameAvailability {
+  available: boolean;
+  reason?: UsernameUnavailableReason;
+}
+
+export interface VideoSyncResult {
+  streamerId: string;
+  status: string;
+  fetched: number;
+  created: number;
+  updated: number;
+}
+
+export interface GameStatInput {
+  gameSlug: string;
+  rank?: string | null;
+  winRate?: number | null;
+  mainRole?: string | null;
+  matches?: number | null;
+  topHeroes?: TopHero[];
 }

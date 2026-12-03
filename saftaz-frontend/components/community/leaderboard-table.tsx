@@ -13,6 +13,9 @@ import type { LeaderboardEntry, Paginated } from "@/types";
 const medal = ["text-[#F5C451]", "text-[#C9D1E0]", "text-[#D9905A]"];
 
 export function LeaderboardRows({ items, highlightId }: { items: LeaderboardEntry[]; highlightId?: string }) {
+  if (items.length === 0) {
+    return <p className="px-5 py-10 text-center text-sm text-muted">Одоогоор оноо цуглуулсан хүн алга — эхнийх нь болоорой!</p>;
+  }
   return (
     <ol className="divide-y divide-border">
       {items.map((e) => (

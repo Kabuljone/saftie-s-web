@@ -6,11 +6,11 @@ import { useState } from "react";
 import { Avatar } from "@/components/shared/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth, useOnboardingGuard } from "@/hooks/use-auth";
 import { usePoints } from "@/hooks/use-points";
 import { demoSpend } from "@/lib/demo-points";
 import { cn, formatDateTime, formatNumber, gradientFor } from "@/lib/utils";
-import { ApiError } from "@/services/api";
+import { errorMessage, isOnboardingRequired } from "@/services/api";
 import { enterGiveaway } from "@/services/client";
 import type { Giveaway } from "@/types";
 
@@ -28,9 +28,11 @@ export function GiveawayCard({ giveaway, className }: { giveaway: Giveaway; clas
   const [count, setCount] = useState(giveaway.entryCount);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const guard = useOnboardingGuard();
   const s = statusLabel[giveaway.status];
 
   async function onEnter() {
+    if (!guard()) return;
     setPending(true);
     setError(null);
     try {
@@ -43,7 +45,8 @@ export function GiveawayCard({ giveaway, className }: { giveaway: Giveaway; clas
       setEntered(true);
       setCount((c) => c + 1);
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Холболтын алдаа. Дахин оролдоно уу.");
+      if (isOnboardingRequired(e)) guard(true);
+      else setError(errorMessage(e, "Холболтын алдаа. Дахин оролдоно уу."));
     } finally {
       setPending(false);
     }

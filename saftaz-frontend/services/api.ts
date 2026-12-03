@@ -7,11 +7,31 @@ export class ApiError extends Error {
     message: string,
     public status: number,
     public errors?: unknown[],
+    /** Machine-readable code from the API envelope, e.g. USERNAME_TAKEN. */
+    public code?: string,
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
+
+const codeMessages: Record<string, string> = {
+  USERNAME_INVALID: "Нэр 3–20 тэмдэгт байх ба зөвхөн латин үсэг, тоо, _ болон . агуулна.",
+  USERNAME_TAKEN: "Энэ нэрийг өөр хүн аль хэдийн авсан байна.",
+  USERNAME_RESERVED: "Энэ нэрийг ашиглах боломжгүй. Өөр нэр сонгоно уу.",
+  ALREADY_ONBOARDED: "Бүртгэл аль хэдийн дууссан байна.",
+  LAST_ADMIN: "Та сүүлчийн admin тул бүртгэлээ устгах боломжгүй. Эхлээд өөр хүнд admin эрх өгнө үү.",
+  ONBOARDING_REQUIRED: "Эхлээд бүртгэлээ дуусгана уу.",
+};
+
+/** Mongolian, user-facing message for any error thrown by the API helpers. */
+export function errorMessage(err: unknown, fallback = "Алдаа гарлаа. Дахин оролдоно уу.") {
+  if (err instanceof ApiError) return (err.code && codeMessages[err.code]) || err.message || fallback;
+  if (err instanceof ApiUnavailableError) return "Сервертэй холбогдож чадсангүй. Түр хүлээгээд дахин оролдоно уу.";
+  return fallback;
+}
+
+export const isOnboardingRequired = (err: unknown) => err instanceof ApiError && err.code === "ONBOARDING_REQUIRED";
 
 /** The API could not be reached at all (offline, DNS, CORS, timeout). */
 export class ApiUnavailableError extends Error {
@@ -62,6 +82,8 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
     throw new ApiUnavailableError(err);
   }
 
+  if (res.status === 204) return { success: true, data: null as T, message: "" };
+
   let json: ApiEnvelope<T> | null = null;
   try {
     json = (await res.json()) as ApiEnvelope<T>;
@@ -73,7 +95,7 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
     // A gateway error without our JSON envelope means the API itself is down;
     // a 502–504 that carries the envelope is a real answer from the API (e.g. 503 "R2 not configured").
     if (res.status >= 502 && res.status <= 504 && !json) throw new ApiUnavailableError(res.status);
-    throw new ApiError(json?.message ?? res.statusText ?? "Алдаа гарлаа", res.status, json?.errors);
+    throw new ApiError(json?.message ?? res.statusText ?? "Алдаа гарлаа", res.status, json?.errors, json?.code);
   }
   return json;
 }

@@ -23,7 +23,7 @@ export function VideoBrowser({ initial }: { initial: Paginated<Video> }) {
   const q = useDebounce(query, 350);
   const isInitial = category === "ALL" && q === "" && page === 1;
 
-  const { data, loading } = useAsync(
+  const { data, loading, error } = useAsync(
     () => fetchVideos({ page, limit: LIMIT, category: category === "ALL" ? undefined : category, q }),
     [page, category, q],
     !isInitial,
@@ -80,6 +80,10 @@ export function VideoBrowser({ initial }: { initial: Paginated<Video> }) {
           <VideoGrid videos={result.items} />
           <Pagination meta={result.meta} onChange={setPage} />
         </>
+      ) : error && !isInitial ? (
+        <EmptyState title="Түр ачаалж чадсангүй" description="Сервертэй холбогдож чадсангүй. Хэсэг хугацааны дараа дахин оролдоно уу." />
+      ) : isInitial ? (
+        <EmptyState title="Видео одоогоор алга" description="YouTube сувгийн шинэ видеонууд энд автоматаар гарна." />
       ) : (
         <EmptyState title="Видео олдсонгүй" description="Өөр түлхүүр үгээр хайгаад үзээрэй." />
       )}

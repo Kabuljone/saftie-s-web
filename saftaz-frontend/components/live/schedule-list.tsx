@@ -1,9 +1,13 @@
 import { CalendarClock } from "lucide-react";
+import { EmptyState } from "@/components/shared/empty-state";
 import { SocialIcon } from "@/components/shared/social-icon";
 import { formatDateTime } from "@/lib/utils";
 import type { Stream } from "@/types";
 
 export function ScheduleList({ items }: { items: Stream[] }) {
+  if (items.length === 0) {
+    return <EmptyState title="Хуваарь одоогоор алга" description="Дараагийн стриймийн цагийг удахгүй зарлана." className="py-10" />;
+  }
   return (
     <ul className="divide-y divide-border overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface">
       {items.map((s) => (

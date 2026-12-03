@@ -1,6 +1,7 @@
 "use client";
 
 import { FlaskConical, Loader2, ShieldCheck, Terminal } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/shared/logo";
@@ -78,20 +79,20 @@ function DevLoginBox() {
 }
 
 export function LoginPanel() {
-  const { user, apiDown, startDemo, loading } = useAuth();
+  const { user, apiDown, startDemo, loading, needsOnboarding } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const error = params.get("error");
 
   useEffect(() => {
-    if (user) router.replace("/profile");
-  }, [user, router]);
+    if (user) router.replace(needsOnboarding ? "/welcome" : "/profile");
+  }, [user, needsOnboarding, router]);
 
   return (
     <div className="w-full max-w-md rounded-[24px] border border-border bg-surface/90 p-6 shadow-2xl backdrop-blur sm:p-8">
       <LogoMark className="mx-auto size-14" />
-      <h1 className="mt-5 text-center font-display text-2xl font-bold">SAFTAZ-д нэвтрэх</h1>
-      <p className="mt-2 text-center text-sm text-muted">Бүртгүүлж giveaway-д оролцох, оноо цуглуулах, профайлтай болоорой.</p>
+      <h1 className="mt-5 text-center font-display text-2xl font-bold">Нэвтрэх / Бүртгүүлэх</h1>
+      <p className="mt-2 text-center text-sm text-muted">Анх удаа нэвтрэхэд бүртгэл автоматаар үүснэ. Оноо цуглуулж, giveaway-д оролцоорой.</p>
 
       {error && <p className="mt-5 rounded-[var(--radius-control)] bg-live/10 px-4 py-3 text-sm text-live ring-1 ring-live/30">{errors[error] ?? "Алдаа гарлаа."}</p>}
 
@@ -126,7 +127,11 @@ export function LoginPanel() {
 
       <p className="mt-6 flex items-start gap-2 text-xs text-muted">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" />
-        Бид таны нууц үгийг хадгалдаггүй. Нэвтрэлт Google / Discord OAuth 2.0-ээр хийгдэнэ.
+        <span>
+          Бид таны нууц үгийг хадгалдаггүй. Нэвтрэлт Google / Discord OAuth 2.0-ээр хийгдэнэ. Нэвтэрснээр та{" "}
+          <Link href="/terms" className="text-fg underline underline-offset-2 hover:text-accent">Үйлчилгээний нөхцөл</Link>,{" "}
+          <Link href="/privacy" className="text-fg underline underline-offset-2 hover:text-accent">Нууцлалын бодлого</Link>-той танилцана.
+        </span>
       </p>
     </div>
   );

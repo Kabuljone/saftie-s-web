@@ -10,6 +10,7 @@ import type {
   SaftazEvent,
   Stream,
   Streamer,
+  StreamerStats,
   User,
   Video,
 } from "@/types";
@@ -43,20 +44,25 @@ export const mockStreamer: Streamer = {
   avatarUrl: null,
   bannerUrl: null,
   socials: [
-    { platform: "youtube", url: "https://www.youtube.com/@saftaz", handle: "@saftaz" },
-    { platform: "twitch", url: "https://www.twitch.tv/saftaz", handle: "saftaz" },
+    { platform: "youtube", url: "https://www.youtube.com/channel/UCq893wRYZjtutVgpcAN0EKg", handle: "Saftaz" },
+    { platform: "kick", url: "https://kick.com/saftaz", handle: "saftaz" },
     { platform: "facebook", url: "https://www.facebook.com/saftaz", handle: "Saftaz Gaming" },
     { platform: "instagram", url: "https://www.instagram.com/saftaz", handle: "@saftaz" },
     { platform: "tiktok", url: "https://www.tiktok.com/@saftaz", handle: "@saftaz" },
     { platform: "discord", url: "https://discord.gg/saftaz", handle: "SAFTAZ Community" },
   ],
+  channels: { youtubeChannelId: "UCq893wRYZjtutVgpcAN0EKg", youtubeHandle: null, kickSlug: "saftaz" },
 };
 
-export const mockStreamerStats = {
-  followers: 48_200,
-  subscribers: 31_500,
+/** Demo-only numbers (never shown in production; see services/public.ts). */
+export const mockStreamerStats: StreamerStats = {
+  youtubeSubscribers: 31_500,
+  youtubeViews: 2_480_000,
+  youtubeVideos: 412,
+  kickFollowers: null,
   hoursStreamed: 2_140,
   communityMembers: 6_830,
+  updatedAt: null,
 };
 
 export function mockCurrentStream(now: number): CurrentStream {
@@ -74,7 +80,7 @@ export function mockCurrentStream(now: number): CurrentStream {
     endedAt: null,
     scheduledAt: null,
   };
-  return { live: true, stream, platforms: { youtube: stream, twitch: { ...stream, id: "s-live-2", platform: "twitch", viewerCount: 312 } } };
+  return { live: true, stream, platforms: { youtube: stream, kick: { ...stream, id: "s-live-2", platform: "kick", viewerCount: 312 }, twitch: null } };
 }
 
 export function mockSchedule(now: number): Stream[] {
@@ -88,7 +94,7 @@ export function mockSchedule(now: number): Stream[] {
   return titles.map(([title, d, h], i) => ({
     id: `sch-${i}`,
     streamerId: STREAMER_ID,
-    platform: i % 2 === 0 ? "youtube" : "twitch",
+    platform: i % 2 === 0 ? "youtube" : "kick",
     externalId: null,
     title,
     status: "SCHEDULED",
@@ -113,7 +119,7 @@ export function mockHistory(now: number): Stream[] {
   return titles.map((title, i) => ({
     id: `hist-${i}`,
     streamerId: STREAMER_ID,
-    platform: i % 3 === 2 ? "twitch" : "youtube",
+    platform: i % 3 === 2 ? "kick" : "youtube",
     externalId: null,
     title,
     status: "OFFLINE",
@@ -171,6 +177,12 @@ export const mockGameStats: GameStat[] = [
     winRate: 67.4,
     mainRole: "Jungle / Assassin",
     matches: 3_412,
+    topHeroes: [
+      { name: "Ling", matches: 812, winRate: 71.2 },
+      { name: "Fanny", matches: 644, winRate: 66.8 },
+      { name: "Lancelot", matches: 402, winRate: 63.5 },
+      { name: "Hayabusa", matches: 377, winRate: 64.1 },
+    ],
   },
   {
     id: "gs-2",
@@ -179,6 +191,7 @@ export const mockGameStats: GameStat[] = [
     winRate: 58.1,
     mainRole: "Jungle",
     matches: 286,
+    topHeroes: [],
   },
   {
     id: "gs-3",
@@ -187,14 +200,8 @@ export const mockGameStats: GameStat[] = [
     winRate: 21.3,
     mainRole: "Fragger",
     matches: 540,
+    topHeroes: [],
   },
-];
-
-export const mockMlbbMains = [
-  { name: "Ling", matches: 812, winRate: 71.2 },
-  { name: "Fanny", matches: 644, winRate: 66.8 },
-  { name: "Lancelot", matches: 402, winRate: 63.5 },
-  { name: "Hayabusa", matches: 377, winRate: 64.1 },
 ];
 
 const usernames = [
@@ -321,6 +328,7 @@ export function mockUser(now: number): User {
     username: "DemoViewer",
     avatarUrl: null,
     role: "ADMIN",
+    onboarded: true,
     createdAt: at(now, -90, 12),
   };
 }
@@ -360,6 +368,7 @@ export function mockAdminDashboard(now: number): AdminDashboard {
       username,
       avatarUrl: null,
       role: i === 0 ? "STREAMER" : "VIEWER",
+      onboarded: true,
       createdAt: at(now, -i, 10 + i),
     })),
   };
@@ -372,6 +381,7 @@ export function mockAdminUsers(now: number): User[] {
     username,
     avatarUrl: null,
     role: i === 0 ? "ADMIN" : i === 1 ? "STREAMER" : "VIEWER",
+    onboarded: true,
     createdAt: at(now, -i * 4, 12),
   }));
 }
@@ -383,6 +393,6 @@ export function mockAuditLogs(now: number): AuditLog[] {
     { id: "al-2", actor, action: "video.create", entity: "Comeback 12K gold-ийн зөрүүнээс", createdAt: at(now, -2, 17) },
     { id: "al-3", actor, action: "user.role.update", entity: "NomioGG → STREAMER", createdAt: at(now, -5, 11) },
     { id: "al-4", actor, action: "event.create", entity: "SAFTAZ Community Cup #4", createdAt: at(now, -6, 15) },
-    { id: "al-5", actor, action: "streams.sync", entity: "YouTube + Twitch", createdAt: at(now, 0, 20) },
+    { id: "al-5", actor, action: "streams.sync", entity: "YouTube + Kick", createdAt: at(now, 0, 20) },
   ];
 }

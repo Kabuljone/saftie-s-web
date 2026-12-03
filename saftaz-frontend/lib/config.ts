@@ -4,8 +4,11 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://saftaz.mn",
   apiUrl: (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api/v1").replace(/\/$/, ""),
   streamerSlug: process.env.NEXT_PUBLIC_STREAMER_SLUG ?? "saftaz",
-  youtubeChannelId: process.env.NEXT_PUBLIC_YOUTUBE_CHANNEL_ID ?? "",
-  twitchChannel: process.env.NEXT_PUBLIC_TWITCH_CHANNEL ?? "saftaz",
+  /** Fallbacks when the API doesn't (yet) return Streamer.channels. */
+  youtubeChannelId: process.env.NEXT_PUBLIC_YOUTUBE_CHANNEL_ID || "UCq893wRYZjtutVgpcAN0EKg",
+  kickChannel: process.env.NEXT_PUBLIC_KICK_CHANNEL || "saftaz",
+  /** Optional; Saftaz streams on YouTube and Kick. */
+  twitchChannel: process.env.NEXT_PUBLIC_TWITCH_CHANNEL ?? "",
   /** Allow the client-only demo login when the API is unreachable. */
   enableDemo: process.env.NEXT_PUBLIC_ENABLE_DEMO !== "false",
   /** Local-only "Локал туршилт" login buttons (backend POST /auth/dev-login). */

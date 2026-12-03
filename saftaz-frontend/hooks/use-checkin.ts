@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useToast } from "@/components/ui/toast";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth, useOnboardingGuard } from "@/hooks/use-auth";
 import { usePoints } from "@/hooks/use-points";
-import { ApiError } from "@/services/api";
+import { ApiError, isOnboardingRequired } from "@/services/api";
 import { fetchCheckin, postCheckin } from "@/services/client";
 import type { CheckinStatus } from "@/types";
 
@@ -49,6 +49,7 @@ export function useCheckin() {
   const { user, demo } = useAuth();
   const { setBalance } = usePoints();
   const { show } = useToast();
+  const guard = useOnboardingGuard();
   const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const key = user ? `${user.id}:${demo ? "demo" : "api"}` : null;
 
@@ -71,6 +72,7 @@ export function useCheckin() {
 
   const checkIn = useCallback(async () => {
     if (!key || store.pending) return;
+    if (!guard()) return;
     set({ pending: true, error: null });
     try {
       const r = await postCheckin(demo);
@@ -79,7 +81,10 @@ export function useCheckin() {
       set({ pending: false });
       await load(key, demo);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409) {
+      if (isOnboardingRequired(e)) {
+        set({ pending: false });
+        guard(true);
+      } else if (e instanceof ApiError && e.status === 409) {
         // Already checked in (another tab/device): resync quietly.
         set({ pending: false });
         await load(key, demo);
@@ -89,7 +94,7 @@ export function useCheckin() {
         set({ pending: false, error: "Check-in хийж чадсангүй. Дахин оролдоно уу." });
       }
     }
-  }, [key, demo, setBalance, show]);
+  }, [key, demo, setBalance, show, guard]);
 
   return { status: s.status, loading: s.loading, pending: s.pending, error: s.error, checkIn, enabled: !!key };
 }

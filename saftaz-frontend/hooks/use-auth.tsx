@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { siteConfig } from "@/lib/config";
 import { mockUser } from "@/lib/mock-data";
@@ -16,6 +17,10 @@ interface AuthState {
   apiDown: boolean;
   /** True when the current session is the client-only demo user. */
   demo: boolean;
+  /** Logged in but hasn't picked a username / accepted the terms yet (/welcome). */
+  needsOnboarding: boolean;
+  /** Replace the cached user (after onboarding / profile edits). */
+  setUser: (u: User | null) => void;
   refresh: () => Promise<void>;
   logout: () => Promise<void>;
   startDemo: () => void;
@@ -86,6 +91,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       apiDown,
       demo,
+      needsOnboarding: !!user && !demo && user.onboarded === false,
+      setUser,
       refresh,
       logout,
       startDemo,
@@ -101,4 +108,30 @@ export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
   return ctx;
+}
+
+/** Same-site relative path only (prevents open redirects via ?next=). */
+export function safeNext(next: string | null | undefined, fallback = "/profile") {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  if (next.startsWith("/welcome") || next.startsWith("/login")) return fallback;
+  return next;
+}
+
+/**
+ * Guard for actions that need a finished sign-up (check-in, watch points, giveaway entry).
+ * Returns a function: call it before the action; it returns false and sends the viewer to
+ * /welcome when onboarding is still needed.
+ */
+export function useOnboardingGuard() {
+  const { needsOnboarding } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  return useCallback(
+    (force = false) => {
+      if (!needsOnboarding && !force) return true;
+      router.push(`/welcome?next=${encodeURIComponent(pathname || "/")}`);
+      return false;
+    },
+    [needsOnboarding, router, pathname],
+  );
 }

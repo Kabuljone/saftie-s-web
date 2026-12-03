@@ -52,7 +52,11 @@ export function SiteFooter({ socials }: { socials: SocialLink[] }) {
       </div>
       <div className="border-t border-border">
         <div className="container-x flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {siteConfig.name}. Бүх эрх хуулиар хамгаалагдсан.</p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span>© {siteConfig.name}. Бүх эрх хуулиар хамгаалагдсан.</span>
+            <Link href="/privacy" className="inline-flex min-h-6 items-center hover:text-fg hover:underline">Нууцлалын бодлого</Link>
+            <Link href="/terms" className="inline-flex min-h-6 items-center hover:text-fg hover:underline">Үйлчилгээний нөхцөл</Link>
+          </p>
           <p>Mobile Legends: Bang Bang нь Moonton-ий худалдааны тэмдэг. Энэ сайт албан ёсны холбоогүй.</p>
         </div>
       </div>

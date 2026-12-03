@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 const ways = [
   { icon: Eye, title: "LIVE үзэх", text: "Нэвтэрсэн үедээ стрийм үзэх минут бүрд +1 оноо, өдөрт 240 хүртэл." },
-  { icon: Swords, title: "Эвент, тэмцээн", text: "Custom match, Community Cup-д оролцох." },
+  { icon: Swords, title: "Эвент, тэмцээн", text: "Custom match, community тэмцээнд оролцох." },
   { icon: Coins, title: "Өдрийн check-in", text: "Өдөр бүр 50 оноо, дараалан орох өдөр бүрд +10 (100 хүртэл)." },
   { icon: Gift, title: "Giveaway", text: "Цуглуулсан оноогоо giveaway-д зарцуул." },
 ];

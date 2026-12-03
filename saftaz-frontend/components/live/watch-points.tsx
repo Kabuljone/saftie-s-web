@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins, LogIn } from "lucide-react";
+import { Coins, LogIn, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -8,7 +8,7 @@ import { usePoints } from "@/hooks/use-points";
 import { useCurrentStream } from "@/hooks/use-realtime";
 import { WATCH_DAILY_CAP } from "@/lib/demo-points";
 import { cn } from "@/lib/utils";
-import { ApiError } from "@/services/api";
+import { ApiError, isOnboardingRequired } from "@/services/api";
 import { sendHeartbeat } from "@/services/client";
 import type { CurrentStream } from "@/types";
 
@@ -19,7 +19,7 @@ const INTERVAL_MS = 60_000;
  * only when logged in, the stream is LIVE and this tab is visible.
  */
 export function WatchPoints({ initial, className }: { initial: CurrentStream; className?: string }) {
-  const { user, demo, loading } = useAuth();
+  const { user, demo, loading, needsOnboarding } = useAuth();
   const { setBalance } = usePoints();
   const current = useCurrentStream(initial);
   const streamId = current.live ? current.stream?.id ?? null : null;
@@ -44,7 +44,7 @@ export function WatchPoints({ initial, className }: { initial: CurrentStream; cl
     }
   }, [streamId]);
 
-  const active = !!user && !loading && !!streamId && visible && !stopped;
+  const active = !!user && !needsOnboarding && !loading && !!streamId && visible && !stopped;
 
   useEffect(() => {
     if (!active || !streamId) return;
@@ -59,6 +59,10 @@ export function WatchPoints({ initial, className }: { initial: CurrentStream; cl
         if (r.todayTotal >= r.dailyCap) setStopped("cap");
       } catch (e) {
         if (cancelled) return;
+        if (isOnboardingRequired(e)) {
+          setStopped("onboarding");
+          return;
+        }
         if (e instanceof ApiError && [401, 403, 404, 409].includes(e.status)) setStopped(e.status === 409 || e.status === 404 ? "offline" : "auth");
       }
     };
@@ -79,6 +83,17 @@ export function WatchPoints({ initial, className }: { initial: CurrentStream; cl
         className={cn("inline-flex min-h-11 items-center gap-2 rounded-full bg-accent/10 px-4 text-sm font-medium text-accent ring-1 ring-accent/30 hover:bg-accent/15", className)}
       >
         <LogIn className="size-4" /> Нэвтэрч үзвэл минут тутамд +1 оноо
+      </Link>
+    );
+  }
+
+  if (needsOnboarding || stopped === "onboarding") {
+    return (
+      <Link
+        href="/welcome?next=%2Flive"
+        className={cn("inline-flex min-h-11 items-center gap-2 rounded-full bg-accent/10 px-4 text-sm font-medium text-accent ring-1 ring-accent/30 hover:bg-accent/15", className)}
+      >
+        <UserCheck className="size-4" /> Бүртгэлээ дуусгаад үзвэл минут тутамд +1 оноо
       </Link>
     );
   }

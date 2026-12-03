@@ -7,6 +7,7 @@
 #   API       http://localhost:4100/api/v1   (Swagger: http://localhost:4100/api/docs)
 #   Database  localhost:5433  (user saftaz / password saftaz_local / db saftaz)
 #
+# Phone / other devices on the same Wi-Fi: start-local.ps1 -Lan (uses this PC's network IP instead of localhost).
 # Ports 3100/4100/5433 are used so the site can run next to other projects that use 3000/4000/5432.
 # Demo data is loaded automatically. /login shows "Локал туршилт" buttons (Admin / Viewer).
 # Stop: docker compose -f docker-compose.local.yml down     (add -v to wipe the database)
@@ -18,8 +19,8 @@ x-backend-env: &backend-env
   DATABASE_URL: postgresql://saftaz:saftaz_local@postgres:5432/saftaz?schema=public
   JWT_SECRET: local-only-jwt-secret-change-me
   ENCRYPTION_KEY: bG9jYWwtb25seS1lbmNyeXB0aW9uLWtleS0zMmJ5dGU=
-  FRONTEND_URL: http://localhost:3100
-  BACKEND_URL: http://localhost:4100
+  FRONTEND_URL: ${SAFTAZ_WEB_URL:-http://localhost:3100}
+  BACKEND_URL: ${SAFTAZ_API_ORIGIN:-http://localhost:4100}
   ADMIN_EMAILS: admin@saftaz.mn
   DEV_LOGIN_ENABLED: "true"
   STREAM_SYNC_ENABLED: "false"
@@ -62,7 +63,7 @@ services:
       <<: *backend-env
       SKIP_MIGRATIONS: "true"
     ports:
-      - "127.0.0.1:4100:4000"
+      - "${SAFTAZ_BIND:-127.0.0.1}:4100:4000"
     depends_on:
       seed:
         condition: service_completed_successfully
@@ -72,14 +73,14 @@ services:
     build:
       context: ./saftaz-frontend
       args:
-        NEXT_PUBLIC_API_URL: http://localhost:4100/api/v1
-        NEXT_PUBLIC_SITE_URL: http://localhost:3100
+        NEXT_PUBLIC_API_URL: ${SAFTAZ_API_ORIGIN:-http://localhost:4100}/api/v1
+        NEXT_PUBLIC_SITE_URL: ${SAFTAZ_WEB_URL:-http://localhost:3100}
         NEXT_PUBLIC_DEV_LOGIN: "true"
         NEXT_PUBLIC_ENABLE_DEMO: "false"
     environment:
       API_INTERNAL_URL: http://backend:4000/api/v1   # server-side rendering talks to the backend container
     ports:
-      - "127.0.0.1:3100:3000"
+      - "${SAFTAZ_BIND:-127.0.0.1}:3100:3000"
     depends_on:
       - backend
     restart: unless-stopped
