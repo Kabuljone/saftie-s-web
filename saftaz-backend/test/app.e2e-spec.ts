@@ -29,6 +29,16 @@ describe('SAFTAZ API (e2e)', () => {
     expect(res.body).toMatchObject({ success: true, data: { status: 'ok', database: 'up' } });
   });
 
+  it('without OAuth credentials: providers are off and the login buttons send users back to /login', async () => {
+    // The e2e env has empty GOOGLE_/DISCORD_ client ids (see .env.example).
+    const providers = await request(app.getHttpServer()).get('/api/v1/auth/providers').expect(200);
+    expect(providers.body.data).toEqual({ google: false, discord: false });
+    for (const p of ['google', 'discord']) {
+      const res = await request(app.getHttpServer()).get(`/api/v1/auth/${p}`).expect(302);
+      expect(res.headers.location).toMatch(/\/login\?error=provider_unavailable$/);
+    }
+  });
+
   it('GET /api/v1/streamers/saftaz', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/streamers/saftaz').expect(200);
     expect(res.body.success).toBe(true);

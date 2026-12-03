@@ -51,6 +51,8 @@ async function orDemo<T>(demo: boolean, load: () => Promise<T>, fallback: () => 
 export const fetchMe = () => apiGet<User>("/auth/me");
 export const logout = () => apiRequest<null>("/auth/logout", { method: "POST" });
 export const refreshSession = () => apiRequest<null>("/auth/refresh", { method: "POST" });
+/** Which social logins the server has credentials for. */
+export const fetchLoginProviders = () => apiGet<{ google: boolean; discord: boolean }>("/auth/providers");
 /** Local development login (backend: NODE_ENV != production && DEV_LOGIN_ENABLED=true). */
 export const devLogin = (email: string, username: string) =>
   apiRequest<{ user: User }>("/auth/dev-login", { method: "POST", body: { email, username } });

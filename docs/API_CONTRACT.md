@@ -26,8 +26,9 @@ Roles: `GUEST` (no account), `VIEWER`, `STREAMER`, `ADMIN`.
 
 | Method | Endpoint | Notes |
 |---|---|---|
-| GET | /auth/google | redirect to Google |
-| GET | /auth/discord | redirect to Discord |
+| GET | /auth/providers | `{ google: boolean; discord: boolean }`: which social logins have credentials on this server |
+| GET | /auth/google | redirect to Google (or to `FRONTEND_URL/login?error=provider_unavailable` when not configured) |
+| GET | /auth/discord | redirect to Discord (same fallback) |
 | GET | /auth/callback/:provider | OAuth callback, sets cookies, redirects to `FRONTEND_URL/profile` |
 | POST | /auth/logout | clears cookies |
 | GET | /auth/me | `User` |

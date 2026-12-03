@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { siteConfig } from "@/lib/config";
 import { ApiError, ApiUnavailableError, authUrl } from "@/services/api";
-import { devLogin } from "@/services/client";
+import { devLogin, fetchLoginProviders } from "@/services/client";
 
 function GoogleIcon() {
   return (
@@ -27,6 +27,7 @@ const errors: Record<string, string> = {
   oauth_failed: "Нэвтрэлт амжилтгүй боллоо. Дахин оролдоно уу.",
   access_denied: "Та зөвшөөрөл өгөөгүй тул нэвтрэх боломжгүй.",
   banned: "Таны бүртгэл түр хаагдсан байна.",
+  provider_unavailable: "Энэ нэвтрэх арга одоогоор идэвхжээгүй байна.",
 };
 
 const devAccounts = [
@@ -83,6 +84,12 @@ export function LoginPanel() {
   const router = useRouter();
   const params = useSearchParams();
   const error = params.get("error");
+  // null = still checking (or API down): show both buttons as before.
+  const [providers, setProviders] = useState<{ google: boolean; discord: boolean } | null>(null);
+
+  useEffect(() => {
+    fetchLoginProviders().then(setProviders, () => setProviders(null));
+  }, []);
 
   useEffect(() => {
     if (user) router.replace(needsOnboarding ? "/welcome" : "/profile");
@@ -96,19 +103,29 @@ export function LoginPanel() {
 
       {error && <p className="mt-5 rounded-[var(--radius-control)] bg-live/10 px-4 py-3 text-sm text-live ring-1 ring-live/30">{errors[error] ?? "Алдаа гарлаа."}</p>}
 
+      {providers && !providers.google && !providers.discord && (
+        <p className="mt-5 rounded-[var(--radius-control)] bg-warning/10 px-4 py-3 text-sm text-warning ring-1 ring-warning/30">
+          Google / Discord нэвтрэлт удахгүй нээгдэнэ.
+        </p>
+      )}
+
       <div className="mt-7 space-y-3">
-        <a
-          href={authUrl("google")}
-          className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] bg-white font-semibold text-[#1f1f1f] transition-opacity hover:opacity-90"
-        >
-          <GoogleIcon /> Google-ээр нэвтрэх
-        </a>
-        <a
-          href={authUrl("discord")}
-          className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] bg-[#5865F2] font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          <SocialIcon platform="discord" /> Discord-оор нэвтрэх
-        </a>
+        {(providers?.google ?? true) && (
+          <a
+            href={authUrl("google")}
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] bg-white font-semibold text-[#1f1f1f] transition-opacity hover:opacity-90"
+          >
+            <GoogleIcon /> Google-ээр нэвтрэх
+          </a>
+        )}
+        {(providers?.discord ?? true) && (
+          <a
+            href={authUrl("discord")}
+            className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] bg-[#5865F2] font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            <SocialIcon platform="discord" /> Discord-оор нэвтрэх
+          </a>
+        )}
       </div>
 
       {siteConfig.devLogin && <DevLoginBox />}

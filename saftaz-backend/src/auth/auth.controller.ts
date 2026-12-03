@@ -51,6 +51,13 @@ export class AuthController {
     private readonly config: ConfigService,
   ) {}
 
+  /** Which social logins this server has credentials for (the login page hides the others). */
+  @Get('providers')
+  @ResponseMessage('Login providers')
+  providers(): { google: boolean; discord: boolean } {
+    return { google: this.oauth.isConfigured('google'), discord: this.oauth.isConfigured('discord') };
+  }
+
   @Get('google')
   google(@Res() res: Response, @Query('redirect') redirect?: string): void {
     this.startOAuth('google', res, redirect);
@@ -141,6 +148,8 @@ export class AuthController {
   private startOAuth(provider: OAuthProvider, res: Response, redirect?: string): void {
     const safeRedirect = redirect && /^\/(?!\/)[\w\-/?=&%.]*$/.test(redirect) ? redirect : '/profile';
     if (safeRedirect.includes('|')) throw new BadRequestException('Invalid redirect');
+    // Browser navigation: send the user back to the login page instead of showing raw JSON.
+    if (!this.oauth.isConfigured(provider)) return res.redirect(this.frontendUrl('/login?error=provider_unavailable'));
     const state = randomToken(24);
     const url = this.oauth.authorizationUrl(provider, state);
     res.cookie(OAUTH_STATE_COOKIE, `${state}|${safeRedirect}`, {
