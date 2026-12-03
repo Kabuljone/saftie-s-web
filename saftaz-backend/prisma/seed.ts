@@ -11,6 +11,7 @@ import {
   StreamerMemberRole,
   VideoCategory,
 } from '@prisma/client';
+import { seedHeroes } from './seed-heroes';
 import { addDays, checkinReward, dayToDate, ubDay } from '../src/community/earn.util';
 
 const prisma = new PrismaClient();
@@ -355,7 +356,8 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log(`Seeded streamer "${streamer.slug}" with ${VIDEOS.length} videos, ${VIEWERS.length} viewers.`);
+  const heroes = await seedHeroes(prisma);
+  console.log(`Seeded streamer "${streamer.slug}" with ${VIDEOS.length} videos, ${VIEWERS.length} viewers, ${heroes} MLBB heroes.`);
 }
 
 main()

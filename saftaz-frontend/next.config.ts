@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  images: {
+    // Official MLBB hero icons (Moonton CDN), shown in the counter tool only.
+    remotePatterns: [{ protocol: "https", hostname: "akmweb.youngjoygame.com", pathname: "/**" }],
+    formats: ["image/webp"],
+    qualities: [75],
+    minimumCacheTTL: 60 * 60 * 24 * 7,
+  },
   turbopack: {
     rules: {
       "*.css": {

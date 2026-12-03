@@ -10,6 +10,7 @@
  * Existing values are never overwritten, so it is safe to re-run after the admin edited things.
  */
 import { PrismaClient, SocialPlatform } from '@prisma/client';
+import { seedHeroes } from './seed-heroes';
 
 const prisma = new PrismaClient();
 
@@ -80,9 +81,10 @@ async function main(): Promise<void> {
     create: { streamerId: streamer.id, gameId: mlbb.id },
   });
 
+  const heroes = await seedHeroes(prisma);
   console.log(
     `Production seed done: streamer "${SLUG}" (YouTube ${linked.youtubeChannelId ?? '—'}, Kick ${linked.kickSlug ?? '—'}), ` +
-      `${socials.length} social links, ${GAMES.length} games. No demo data.`,
+      `${socials.length} social links, ${GAMES.length} games, ${heroes} MLBB heroes from snapshot. No demo data.`,
   );
 }
 

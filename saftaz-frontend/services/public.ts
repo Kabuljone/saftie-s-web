@@ -1,12 +1,13 @@
 import { cacheLife } from "next/cache";
 import { siteConfig } from "@/lib/config";
 import * as mock from "@/lib/mock-data";
-import { mlbbHeroes } from "@/lib/mlbb-heroes";
+import { snapshotRoster } from "@/lib/mlbb-heroes";
 import type {
   CurrentStream,
   GameStat,
   Giveaway,
   Hero,
+  HeroRoster,
   LeaderboardEntry,
   Paginated,
   SaftazEvent,
@@ -15,7 +16,7 @@ import type {
   StreamerStats,
   Video,
 } from "@/types";
-import { apiGet, apiGetPage } from "./api";
+import { apiGet, apiGetPage, apiRequest } from "./api";
 
 /*
  * Server-side, cached reads for public pages.
@@ -167,15 +168,25 @@ export async function getGameStats(): Promise<GameStat[]> {
 }
 
 /** MLBB hero dataset (the built-in list is real game data, so it is a valid fallback in production too). */
-export async function getHeroes(): Promise<Hero[]> {
+/**
+ * Full MLBB roster with Moonton's relations. Falls back to the bundled snapshot (real game data,
+ * so it is shown in production too) when the API is unreachable or returns an older shape.
+ */
+export async function getHeroes(): Promise<HeroRoster> {
   "use cache";
   try {
-    const heroes = await apiGet<Hero[]>("/games/mlbb/heroes");
-    cacheLife("days");
-    return heroes.length > 0 ? heroes : mlbbHeroes;
+    const env = await apiRequest<Hero[]>("/games/mlbb/heroes");
+    const heroes = env.data ?? [];
+    const meta = (env.meta ?? {}) as { source?: string; updatedAt?: string };
+    if (heroes.length >= 100 && heroes.every((h) => Array.isArray(h.roles) && Array.isArray(h.lanes))) {
+      cacheLife("hours");
+      return { heroes, source: meta.source ?? snapshotRoster.source, updatedAt: meta.updatedAt ?? snapshotRoster.updatedAt };
+    }
+    cacheLife("minutes");
+    return snapshotRoster;
   } catch {
     cacheLife("minutes");
-    return mlbbHeroes;
+    return snapshotRoster;
   }
 }
 

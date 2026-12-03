@@ -115,13 +115,32 @@ export interface TopHero {
 
 export type HeroRole = "Tank" | "Fighter" | "Assassin" | "Mage" | "Marksman" | "Support";
 
+export type HeroLane = "exp" | "mid" | "roam" | "jungle" | "gold";
+
+/** MLBB hero with Moonton's official relations (docs/API_CONTRACT.md). `tips` is English, may be empty. */
 export interface Hero {
+  id: number;
   slug: string;
   name: string;
+  /** Official icon on Moonton's CDN, or null (UI falls back to initials). */
+  iconUrl: string | null;
+  roles: HeroRole[];
+  /** First role (kept for older code). */
   role: HeroRole;
+  lanes: HeroLane[];
+  /** Slugs this hero is strong against. */
   counters: string[];
+  /** Slugs that are strong against this hero. */
   counteredBy: string[];
+  /** Good teammates. */
+  synergy: string[];
   tips: string;
+}
+
+export interface HeroRoster {
+  heroes: Hero[];
+  source: string;
+  updatedAt: string;
 }
 
 export interface LeaderboardEntry {

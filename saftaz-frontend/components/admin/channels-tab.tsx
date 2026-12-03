@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { Loader2, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SocialIcon } from "@/components/shared/social-icon";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,8 @@ import { useAsync } from "@/hooks/use-async";
 import { useAuth } from "@/hooks/use-auth";
 import { mlbbHeroes } from "@/lib/mlbb-heroes";
 import { mockGameStats, mockStreamer } from "@/lib/mock-data";
-import { fetchGames, fetchStreamer, fetchStreamerGameStats, putChannels, putGameStats } from "@/services/client";
+import { errorMessage } from "@/services/api";
+import { fetchGames, fetchStreamer, fetchStreamerGameStats, putChannels, putGameStats, syncHeroes } from "@/services/client";
 import type { Game, GameStat, GameStatInput, Streamer, StreamerChannels, TopHero } from "@/types";
 import { ErrorNote, Panel } from "./common";
 
@@ -263,6 +264,49 @@ function GameStatsPanel({ streamer, demo }: { streamer: Streamer; demo: boolean 
   );
 }
 
+/** ADMIN: refresh the full MLBB hero roster (Moonton data) used by the counter tool. */
+function HeroDataPanel({ demo }: { demo: boolean }) {
+  const { show } = useToast();
+  const { user } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<string | null>(null);
+  if (user?.role !== "ADMIN") return null;
+
+  const run = async () => {
+    if (demo) {
+      show({ variant: "info", title: "Demo горим", description: `${mlbbHeroes.length} hero (бэлэн өгөгдөл).` });
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await syncHeroes();
+      const msg = `${res.heroes} hero шинэчлэгдлээ`;
+      setResult(msg);
+      show({ variant: "success", title: "Hero өгөгдөл шинэчлэгдлээ", description: msg });
+    } catch (err) {
+      show({ variant: "info", title: "Шинэчилж чадсангүй", description: errorMessage(err) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Panel
+      title="MLBB hero өгөгдөл"
+      actions={
+        <Button type="button" variant="outline" onClick={run} disabled={busy}>
+          {busy ? <Loader2 className="animate-spin" /> : <RefreshCw />} Hero өгөгдөл шинэчлэх
+        </Button>
+      }
+    >
+      <p className="px-5 py-4 text-sm text-muted">
+        Counter tool-ын бүх hero болон counter харьцааг Moonton-ий өгөгдлөөс (Rone Arena API) долоо хоног бүр автоматаар шинэчилдэг. Шинэ hero гарсан бол энд дарж шууд шинэчилнэ.
+        {result && <span className="mt-1 block text-accent">{result}</span>}
+      </p>
+    </Panel>
+  );
+}
+
 /** Admin → "Сувгууд & статистик": linked YouTube / Kick channels and game stats. */
 export function ChannelsTab() {
   const { demo } = useAuth();
@@ -273,6 +317,7 @@ export function ChannelsTab() {
     <div className="space-y-6">
       <ChannelsPanel key={data.id + JSON.stringify(data.channels)} streamer={data} demo={demo} onSaved={(s) => setData(s)} />
       <GameStatsPanel streamer={data} demo={demo} />
+      <HeroDataPanel demo={demo} />
     </div>
   );
 }

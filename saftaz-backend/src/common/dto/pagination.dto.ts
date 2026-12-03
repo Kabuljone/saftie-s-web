@@ -63,3 +63,11 @@ export function orderBy(
   const order = q.order ?? (field === fallback.field ? fallback.order : 'desc');
   return { [field]: order };
 }
+
+/** Non-paginated data with extra envelope metadata (e.g. data source / last update). */
+export class WithMeta<T> {
+  constructor(
+    public readonly data: T,
+    public readonly meta: Record<string, unknown>,
+  ) {}
+}

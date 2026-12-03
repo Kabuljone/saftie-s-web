@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function GamesPage() {
-  const [stats, heroes] = await Promise.all([getGameStats(), getHeroes()]);
+  const [stats, roster] = await Promise.all([getGameStats(), getHeroes()]);
   return (
     <>
       <PageHeader eyebrow="Gaming" title="Тоглоом & статистик" description="Rank, win rate болон MLBB draft-д туслах counter tool." />
@@ -22,11 +22,11 @@ export default async function GamesPage() {
         <SectionHeading
           eyebrow="MLBB Counter Tool"
           title="Дайсны draft-д тохирох hero-г ол"
-          description={`${heroes.length} hero-ийн counter өгөгдөл. Дайсны hero-уудыг сонгоход хэнийг сонгох нь хамгийн ашигтайг оноогоор эрэмбэлнэ.`}
+          description={`Бүх ${roster.heroes.length} hero. Дайсны 1–5 hero сонгоход тэднийг хамгийн сайн counter хийх hero-г Moonton-ий албан ёсны өгөгдлөөр санал болгоно.`}
         />
-        <CounterTool heroes={heroes} />
+        <CounterTool roster={roster} />
         <p className="mt-4 text-xs text-muted">
-          * Counter өгөгдөл нь ерөнхий meta-д суурилсан зөвлөмж. Тоглогчийн ур чадвар, item build, patch-аас хамаарч өөрчлөгдөнө.
+          * Counter нь Moonton-ий hero харьцааны өгөгдөлд суурилсан зөвлөмж. Тоглогчийн ур чадвар, item build, patch-аас хамаарч өөрчлөгдөнө.
         </p>
       </section>
     </>

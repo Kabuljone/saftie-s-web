@@ -1,0 +1,3179 @@
+{
+ "source": "Moonton via Rone Arena API (https://arena.rone.dev)",
+ "fetchedAt": "2026-12-03T16:08:00.845Z",
+ "heroes": [
+  {
+   "id": 1,
+   "name": "Miya",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_da894b37bfb5cadb32307f371f31918a.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    3,
+    15,
+    27
+   ],
+   "weak": [
+    52,
+    101
+   ],
+   "assist": [
+    6,
+    70
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Balmond",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_df9a6990b1946d045e4d3a46c90725cf.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    18,
+    15
+   ],
+   "weak": [
+    53,
+    43
+   ],
+   "assist": [
+    55,
+    14
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Saber",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_6bbfac806f29d29f17fea9e98d2d2fee.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "roam",
+    "jungle"
+   ],
+   "strong": [
+    18,
+    15
+   ],
+   "weak": [
+    34,
+    76
+   ],
+   "assist": [
+    75,
+    33
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Alice",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_18300163a5a912a84adb52b8d59b4618.png",
+   "roles": [
+    "tank",
+    "mage"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    91,
+    61
+   ],
+   "weak": [
+    87,
+    58
+   ],
+   "assist": [
+    2,
+    85
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Nana",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_ee1e0d80d87bb614a0c552ef028f85ce.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    15,
+    75
+   ],
+   "weak": [
+    16,
+    24
+   ],
+   "assist": [
+    14,
+    10
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Tigreal",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_8b30576754be1a4f8bebd09df8d6bec7.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    16,
+    22
+   ],
+   "weak": [
+    61,
+    50
+   ],
+   "assist": [
+    38,
+    46
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Alucard",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_0f51b6906e08897aa02330d65b0deeac.png",
+   "roles": [
+    "fighter",
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    42,
+    109
+   ],
+   "weak": [
+    10,
+    32
+   ],
+   "assist": [
+    41,
+    115
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Karina",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_f49394186dc0e55d545da8377be83280.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    18,
+    60
+   ],
+   "weak": [
+    9,
+    78
+   ],
+   "assist": [
+    6,
+    76
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Akai",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_28f223447f0174336ff0922d364d81d3.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    15,
+    46
+   ],
+   "weak": [
+    5,
+    48
+   ],
+   "assist": [
+    3,
+    15
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Franco",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_9bed3c0095335606e0ce616c6e5a8553.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    66,
+    34,
+    18
+   ],
+   "weak": [
+    89,
+    17,
+    77
+   ],
+   "assist": [
+    66,
+    8,
+    100
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Bane",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_7e4e74bb161da0f477cc0d1819fa39e6.png",
+   "roles": [
+    "fighter",
+    "mage"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    49,
+    70
+   ],
+   "weak": [
+    66,
+    115
+   ],
+   "assist": [
+    6,
+    96
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Bruno",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_2a733ac5b7d1f97093e82940af6f5008.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    60,
+    1
+   ],
+   "weak": [
+    41,
+    117
+   ],
+   "assist": [
+    10,
+    78
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Clint",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_fd120c3e9261a233442ee88a1d7c9f58.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    31,
+    1
+   ],
+   "weak": [
+    114,
+    40
+   ],
+   "assist": [
+    14,
+    55
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Rafaela",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_68277dce415742c4a98883151c693a07.png",
+   "roles": [
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    88,
+    99
+   ],
+   "weak": [
+    84,
+    21
+   ],
+   "assist": [
+    22,
+    37
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Eudora",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_87b2a655b254c136dce8976e21935a80.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    131,
+    31
+   ],
+   "weak": [
+    21,
+    75
+   ],
+   "assist": [
+    48,
+    6
+   ]
+  },
+  {
+   "id": 16,
+   "name": "Zilong",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_9db57da4f0daef6d432676e4f19101ed.png",
+   "roles": [
+    "fighter",
+    "assassin"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    18,
+    86
+   ],
+   "weak": [
+    10,
+    5
+   ],
+   "assist": [
+    52,
+    60
+   ]
+  },
+  {
+   "id": 17,
+   "name": "Fanny",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_3391df36d6dcc54dd1c417098e15ec59.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    40,
+    43
+   ],
+   "weak": [
+    62,
+    78
+   ],
+   "assist": [
+    19,
+    41
+   ]
+  },
+  {
+   "id": 18,
+   "name": "Layla",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_b2b38e9406ea0de0b866db7674feea0f.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    6,
+    70
+   ],
+   "weak": [
+    8,
+    84
+   ],
+   "assist": [
+    74,
+    70
+   ]
+  },
+  {
+   "id": 19,
+   "name": "Minotaur",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_3ecd2c0843df7ec85044dafff6bf4553.png",
+   "roles": [
+    "tank",
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    103,
+    116
+   ],
+   "weak": [
+    18,
+    53
+   ],
+   "assist": [
+    79,
+    114
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Lolita",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_474cea36a4bfdc7bf7d94530853a99b2.png",
+   "roles": [
+    "tank",
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    71,
+    33
+   ],
+   "weak": [
+    84,
+    103
+   ],
+   "assist": [
+    60,
+    18
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Hayabusa",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_9cc074562291a02644a0ddae28eeaa42.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    61,
+    91
+   ],
+   "weak": [
+    10,
+    62
+   ],
+   "assist": [
+    37,
+    28
+   ]
+  },
+  {
+   "id": 22,
+   "name": "Freya",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_b9c34c88762ca8e66ccd4d84071bf0bc.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    53,
+    121
+   ],
+   "weak": [
+    106,
+    130
+   ],
+   "assist": [
+    70,
+    41
+   ]
+  },
+  {
+   "id": 23,
+   "name": "Gord",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_9513f5e10ec33f76747732eaf2082259.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    99,
+    117
+   ],
+   "weak": [
+    17,
+    47
+   ],
+   "assist": [
+    49,
+    70
+   ]
+  },
+  {
+   "id": 24,
+   "name": "Natalia",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_fbb5065b6ff174d1a20ccf5b7f523514.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "roam",
+    "jungle"
+   ],
+   "strong": [
+    119,
+    43
+   ],
+   "weak": [
+    74,
+    62
+   ],
+   "assist": [
+    30,
+    38
+   ]
+  },
+  {
+   "id": 25,
+   "name": "Kagura",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_da424b020b8ac8235d64a1b8a09aa749.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    18,
+    15
+   ],
+   "weak": [
+    118,
+    58
+   ],
+   "assist": [
+    93,
+    6
+   ]
+  },
+  {
+   "id": 26,
+   "name": "Chou",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_158209b180032c4564b8f3bde8c48888.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "roam"
+   ],
+   "strong": [
+    82,
+    28
+   ],
+   "weak": [
+    53,
+    52
+   ],
+   "assist": [
+    55,
+    14
+   ]
+  },
+  {
+   "id": 27,
+   "name": "Sun",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_117b5cdcc13232157075ce7b7f6177e9.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    10,
+    41
+   ],
+   "weak": [
+    29
+   ],
+   "assist": [
+    70,
+    6
+   ]
+  },
+  {
+   "id": 28,
+   "name": "Alpha",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_86c9f91f530727db6498f920d19180d1.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    18,
+    121
+   ],
+   "weak": [
+    26,
+    56
+   ],
+   "assist": [
+    38,
+    63
+   ]
+  },
+  {
+   "id": 29,
+   "name": "Ruby",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_4b96c75b136290576d849309722d4d20.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    64,
+    80
+   ],
+   "weak": [
+    89,
+    43
+   ],
+   "assist": [
+    52,
+    75
+   ]
+  },
+  {
+   "id": 30,
+   "name": "Yi Sun-shin",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_961378be3f498d42c25b3defd1635ad1.png",
+   "roles": [
+    "assassin",
+    "marksman"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    59,
+    82
+   ],
+   "weak": [
+    10,
+    62
+   ],
+   "assist": [
+    28,
+    98
+   ]
+  },
+  {
+   "id": 31,
+   "name": "Moskov",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_a60a866ab6752a7f66766e720da987ea.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    72,
+    2
+   ],
+   "weak": [
+    47,
+    24
+   ],
+   "assist": [
+    117,
+    41
+   ]
+  },
+  {
+   "id": 32,
+   "name": "Johnson",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_85ff988c6660b4d04f8dd3d40df988bb.png",
+   "roles": [
+    "tank",
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    7,
+    16
+   ],
+   "weak": [
+    73,
+    25
+   ],
+   "assist": [
+    46,
+    75
+   ]
+  },
+  {
+   "id": 33,
+   "name": "Cyclops",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_6b62c64ce43e682ee7660652d5b057e4.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    82,
+    28
+   ],
+   "weak": [
+    47,
+    7,
+    25
+   ],
+   "assist": [
+    70,
+    74
+   ]
+  },
+  {
+   "id": 34,
+   "name": "Estes",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_ff4de3b0aabd1d2f6e184db1c831f6a9.png",
+   "roles": [
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    57,
+    4
+   ],
+   "weak": [
+    3,
+    15
+   ],
+   "assist": [
+    53,
+    60
+   ]
+  },
+  {
+   "id": 35,
+   "name": "Hilda",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_acd700708dc515f5c63a08f8835a9941.png",
+   "roles": [
+    "tank",
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "roam"
+   ],
+   "strong": [
+    16,
+    18
+   ],
+   "weak": [
+    72,
+    59
+   ],
+   "assist": [
+    14,
+    10
+   ]
+  },
+  {
+   "id": 36,
+   "name": "Aurora",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_f9b2be0150361018bb98f941b9667c42.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    67,
+    72,
+    82
+   ],
+   "weak": [
+    84,
+    75,
+    80
+   ],
+   "assist": [
+    121,
+    22,
+    40
+   ]
+  },
+  {
+   "id": 37,
+   "name": "Lapu-Lapu",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_28036c4584c914c5aad4d2feeafb2452.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    18,
+    15
+   ],
+   "weak": [
+    53,
+    31
+   ],
+   "assist": [
+    6,
+    93
+   ]
+  },
+  {
+   "id": 38,
+   "name": "Vexana",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_743edd1702084c4ed247908d698bca77.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    18,
+    43,
+    115
+   ],
+   "weak": [
+    3,
+    109,
+    8
+   ],
+   "assist": [
+    93,
+    105
+   ]
+  },
+  {
+   "id": 39,
+   "name": "Roger",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_b40e578f13465b3ae99d0a9baac7ecc9.png",
+   "roles": [
+    "fighter",
+    "marksman"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    60,
+    46
+   ],
+   "weak": [
+    74,
+    78
+   ],
+   "assist": [
+    52,
+    38
+   ]
+  },
+  {
+   "id": 40,
+   "name": "Karrie",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_294576f2bd0dcbcc9041031969d0eb09.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    6,
+    117
+   ],
+   "weak": [
+    115,
+    18,
+    5
+   ],
+   "assist": [
+    3,
+    109
+   ]
+  },
+  {
+   "id": 41,
+   "name": "Gatotkaca",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_96f9dbbc096e0f0a28f9b9e587d06a9c.png",
+   "roles": [
+    "tank",
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "roam"
+   ],
+   "strong": [
+    18,
+    94
+   ],
+   "weak": [
+    48,
+    89
+   ],
+   "assist": [
+    25,
+    66
+   ]
+  },
+  {
+   "id": 42,
+   "name": "Harley",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_3aa6964c07a70f9b125da447f320e1ac.png",
+   "roles": [
+    "assassin",
+    "mage"
+   ],
+   "lanes": [
+    "mid",
+    "jungle"
+   ],
+   "strong": [
+    91,
+    121
+   ],
+   "weak": [
+    20,
+    59
+   ],
+   "assist": [
+    9,
+    78
+   ]
+  },
+  {
+   "id": 43,
+   "name": "Irithel",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_a65d1e2ced64fbfdfcefdcfba719b3fd.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    1,
+    28
+   ],
+   "weak": [
+    77,
+    90
+   ],
+   "assist": [
+    57,
+    49
+   ]
+  },
+  {
+   "id": 44,
+   "name": "Grock",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_f8b8c8964d3202b7b762947ac96f1ed3.png",
+   "roles": [
+    "tank",
+    "fighter"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    23,
+    18
+   ],
+   "weak": [
+    71,
+    42
+   ],
+   "assist": [
+    46,
+    52
+   ]
+  },
+  {
+   "id": 45,
+   "name": "Argus",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_0bd96658e5b8ec578226ea1622bd7231.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    23,
+    36
+   ],
+   "weak": [
+    41,
+    6
+   ],
+   "assist": [
+    55,
+    14
+   ]
+  },
+  {
+   "id": 46,
+   "name": "Odette",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_d9251718a8894546ba04cfa9ca68dedc.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    18,
+    43
+   ],
+   "weak": [
+    19,
+    111
+   ],
+   "assist": [
+    32,
+    54
+   ]
+  },
+  {
+   "id": 47,
+   "name": "Lancelot",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_dc4b821e49b904715172136017798da3.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    91,
+    52
+   ],
+   "weak": [
+    74,
+    106
+   ],
+   "assist": [
+    93,
+    6
+   ]
+  },
+  {
+   "id": 48,
+   "name": "Diggie",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_b1bdf46136cb8a7903dae6d58e8349cb.png",
+   "roles": [
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    93,
+    20
+   ],
+   "weak": [
+    84,
+    109
+   ],
+   "assist": [
+    18,
+    1
+   ]
+  },
+  {
+   "id": 49,
+   "name": "Hylos",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_195ad9af866afaab415ae23a6be13b45.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    18,
+    23
+   ],
+   "weak": [
+    40,
+    53
+   ],
+   "assist": [
+    82,
+    74
+   ]
+  },
+  {
+   "id": 50,
+   "name": "Zhask",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_d8f170087cb2d5b71bb22a0a4664a927.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    64,
+    103
+   ],
+   "weak": [
+    52,
+    91
+   ],
+   "assist": [
+    70,
+    20
+   ]
+  },
+  {
+   "id": 51,
+   "name": "Helcurt",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_6abf0c552b59b8ca4cbc1af3662ef176.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "roam",
+    "jungle"
+   ],
+   "strong": [
+    18,
+    61,
+    66
+   ],
+   "weak": [
+    117,
+    70,
+    41
+   ],
+   "assist": [
+    6,
+    81,
+    82
+   ]
+  },
+  {
+   "id": 52,
+   "name": "Pharsa",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_10151d43910e62f7aa9ce08df481a20f.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    18,
+    60,
+    115
+   ],
+   "weak": [
+    10,
+    16,
+    74
+   ],
+   "assist": [
+    93,
+    10
+   ]
+  },
+  {
+   "id": 53,
+   "name": "Lesley",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_08770893183018333f54a98e63c41ee3.png",
+   "roles": [
+    "assassin",
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    41,
+    117
+   ],
+   "weak": [
+    84,
+    47
+   ],
+   "assist": [
+    19,
+    87
+   ]
+  },
+  {
+   "id": 54,
+   "name": "Jawhead",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_bd87c30b6c7de6ae3b5aa56162c48c8b.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "roam"
+   ],
+   "strong": [
+    3,
+    15
+   ],
+   "weak": [
+    111,
+    72
+   ],
+   "assist": [
+    46,
+    70
+   ]
+  },
+  {
+   "id": 55,
+   "name": "Angela",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_c7e0183956b2c2fd6d3fa0b18fe46917.png",
+   "roles": [
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    59,
+    70
+   ],
+   "weak": [
+    84,
+    42
+   ],
+   "assist": [
+    47,
+    109
+   ]
+  },
+  {
+   "id": 56,
+   "name": "Gusion",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_c6cd232de60da5372a7101a203e56554.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "mid",
+    "jungle"
+   ],
+   "strong": [
+    18,
+    60
+   ],
+   "weak": [
+    10,
+    62
+   ],
+   "assist": [
+    38,
+    52
+   ]
+  },
+  {
+   "id": 57,
+   "name": "Valir",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_bf16690876761b80822df90eb3320d69.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    2,
+    117
+   ],
+   "weak": [
+    47,
+    17
+   ],
+   "assist": [
+    98,
+    95
+   ]
+  },
+  {
+   "id": 58,
+   "name": "Martis",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_cc8124b0eb6ca22d950b000744d69fbf.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    18,
+    46
+   ],
+   "weak": [
+    72,
+    117
+   ],
+   "assist": [
+    28,
+    98
+   ]
+  },
+  {
+   "id": 59,
+   "name": "Uranus",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_2e15a0a506aaecd9b3de40a8cc9f7ec7.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    6,
+    10
+   ],
+   "weak": [
+    18,
+    53
+   ],
+   "assist": [
+    105,
+    60
+   ]
+  },
+  {
+   "id": 60,
+   "name": "Hanabi",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_8a9c1966feb34e85d7bdcc1ed01ffb5d.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    6,
+    70
+   ],
+   "weak": [
+    47,
+    16
+   ],
+   "assist": [
+    92,
+    93
+   ]
+  },
+  {
+   "id": 61,
+   "name": "Chang'e",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_46cfe9c30e8a14f85b4d022496aca274.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    15,
+    46
+   ],
+   "weak": [
+    69,
+    42
+   ],
+   "assist": [
+    41,
+    6
+   ]
+  },
+  {
+   "id": 62,
+   "name": "Kaja",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_d558bb881e18a070eaeda1e1fdc248a8.png",
+   "roles": [
+    "fighter",
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    18,
+    121,
+    38
+   ],
+   "weak": [
+    25,
+    30,
+    126
+   ],
+   "assist": [
+    46,
+    52,
+    121
+   ]
+  },
+  {
+   "id": 63,
+   "name": "Selena",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_c3f967121519ae40509c5b2fdf52b19d.png",
+   "roles": [
+    "assassin",
+    "mage"
+   ],
+   "lanes": [
+    "mid",
+    "roam"
+   ],
+   "strong": [
+    23,
+    18
+   ],
+   "weak": [
+    60,
+    89
+   ],
+   "assist": [
+    115,
+    105
+   ]
+  },
+  {
+   "id": 64,
+   "name": "Aldous",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_0eb32187d08f14779585a8be53b83f01.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    16,
+    67
+   ],
+   "weak": [
+    58,
+    85
+   ],
+   "assist": [
+    2,
+    12
+   ]
+  },
+  {
+   "id": 65,
+   "name": "Claude",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_e1097b9d3e1d5e9f14600d32e8b18acd.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    38,
+    112
+   ],
+   "weak": [
+    15,
+    10
+   ],
+   "assist": [
+    55,
+    76
+   ]
+  },
+  {
+   "id": 66,
+   "name": "Vale",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_2a7a8d1531a1c4f8524880413535348d.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    82,
+    35
+   ],
+   "weak": [
+    21,
+    84
+   ],
+   "assist": [
+    20,
+    70
+   ]
+  },
+  {
+   "id": 67,
+   "name": "Leomord",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_554cdf13a7587fe08c5deed60132c61c.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    46,
+    52,
+    101,
+    91
+   ],
+   "weak": [
+    106,
+    10,
+    9,
+    5
+   ],
+   "assist": [
+    52,
+    38
+   ]
+  },
+  {
+   "id": 68,
+   "name": "Lunox",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_e162688afdcaf3f6498af30badfe31c5.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    101,
+    86
+   ],
+   "weak": [
+    122,
+    84
+   ],
+   "assist": [
+    10,
+    19
+   ]
+  },
+  {
+   "id": 69,
+   "name": "Hanzo",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_d2d28d2fcb060726fa27553920ca1a33.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    18,
+    121,
+    125
+   ],
+   "weak": [
+    17,
+    47,
+    120
+   ],
+   "assist": [
+    36,
+    70,
+    6
+   ]
+  },
+  {
+   "id": 70,
+   "name": "Belerick",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_5f2a9eca0bafd4ed8dc39a93c771b3af.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    47,
+    84
+   ],
+   "weak": [
+    57,
+    115
+   ],
+   "assist": [
+    107,
+    1
+   ]
+  },
+  {
+   "id": 71,
+   "name": "Kimmy",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_61295dfefd369004e5e4a7f4fc86647b.png",
+   "roles": [
+    "mage",
+    "marksman"
+   ],
+   "lanes": [
+    "mid",
+    "gold"
+   ],
+   "strong": [
+    79,
+    91
+   ],
+   "weak": [
+    3,
+    47
+   ],
+   "assist": [
+    77,
+    29
+   ]
+  },
+  {
+   "id": 72,
+   "name": "Thamuz",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_b5ad55e408b68acf6a86e7ff76f5f569.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    16,
+    27
+   ],
+   "weak": [
+    40,
+    43
+   ],
+   "assist": [
+    55,
+    14
+   ]
+  },
+  {
+   "id": 73,
+   "name": "Harith",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_d228a823b477fdf6c458c829c2e62bcf.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    70,
+    32
+   ],
+   "weak": [
+    119,
+    52
+   ],
+   "assist": [
+    74,
+    19
+   ]
+  },
+  {
+   "id": 74,
+   "name": "Minsitthar",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_c5d24a1dad6cef21de2698a4ed1d80ce.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "roam"
+   ],
+   "strong": [
+    97,
+    120
+   ],
+   "weak": [
+    16,
+    108
+   ],
+   "assist": [
+    114,
+    60
+   ]
+  },
+  {
+   "id": 75,
+   "name": "Kadita",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_99c0a77d0e01b06ad3f4351f8ef2869c.png",
+   "roles": [
+    "assassin",
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    36,
+    15
+   ],
+   "weak": [
+    13,
+    105
+   ],
+   "assist": [
+    93,
+    6
+   ]
+  },
+  {
+   "id": 76,
+   "name": "Faramis",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_04e575d648d7f7ac1174f4369595c3a2.png",
+   "roles": [
+    "mage",
+    "support"
+   ],
+   "lanes": [
+    "mid",
+    "roam"
+   ],
+   "strong": [
+    3,
+    15
+   ],
+   "weak": [
+    119,
+    52
+   ],
+   "assist": [
+    67,
+    58
+   ]
+  },
+  {
+   "id": 77,
+   "name": "Badang",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_a81815e34246147b672d48209089da9c.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "roam"
+   ],
+   "strong": [
+    18,
+    46
+   ],
+   "weak": [
+    89,
+    84
+   ],
+   "assist": [
+    6,
+    96
+   ]
+  },
+  {
+   "id": 78,
+   "name": "Khufra",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_2fe99f4001211d18b3d2b95d0d3dc395.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    118,
+    47
+   ],
+   "weak": [
+    117,
+    104
+   ],
+   "assist": [
+    15,
+    52
+   ]
+  },
+  {
+   "id": 79,
+   "name": "Granger",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_a7729262d5b4abdc34ae5181e964c235.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    61,
+    91
+   ],
+   "weak": [
+    3,
+    21
+   ],
+   "assist": [
+    10,
+    62
+   ]
+  },
+  {
+   "id": 80,
+   "name": "Guinevere",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_901bdd5d4432a2c0290dfc71df615a5a.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    16,
+    90
+   ],
+   "weak": [
+    77,
+    26
+   ],
+   "assist": [
+    10,
+    49
+   ]
+  },
+  {
+   "id": 81,
+   "name": "Esmeralda",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_4661a64a2c6b724e7b67032fcbface27.png",
+   "roles": [
+    "tank",
+    "mage"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    9,
+    20
+   ],
+   "weak": [
+    40,
+    53
+   ],
+   "assist": [
+    93,
+    6
+   ]
+  },
+  {
+   "id": 82,
+   "name": "Terizla",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_c4bb270c28c7be663f57e993b0d6d3d8.png",
+   "roles": [
+    "tank",
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    16,
+    27
+   ],
+   "weak": [
+    120,
+    53
+   ],
+   "assist": [
+    41,
+    93
+   ]
+  },
+  {
+   "id": 83,
+   "name": "X.Borg",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_efe9c7ed8d8f84f1bb0f88a3e08de5fc.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    82,
+    108
+   ],
+   "weak": [
+    58,
+    85
+   ],
+   "assist": [
+    8,
+    58
+   ]
+  },
+  {
+   "id": 84,
+   "name": "Ling",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_017bade52b9fc94bbc12615de6d75c08.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    18,
+    60
+   ],
+   "weak": [
+    15,
+    54
+   ],
+   "assist": [
+    55,
+    78
+   ]
+  },
+  {
+   "id": 85,
+   "name": "Dyrroth",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_8ec13b59871b2862d773beac2d69fa3e.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    23,
+    60
+   ],
+   "weak": [
+    38,
+    70
+   ],
+   "assist": [
+    10,
+    62
+   ]
+  },
+  {
+   "id": 86,
+   "name": "Lylia",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_706573f138055c3df3df94948b4f26bd.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    92,
+    49
+   ],
+   "weak": [
+    122,
+    84
+   ],
+   "assist": [
+    19,
+    10
+   ]
+  },
+  {
+   "id": 87,
+   "name": "Baxia",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_80e408203869ca99302af195ac4f756c.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "roam",
+    "jungle"
+   ],
+   "strong": [
+    61,
+    90
+   ],
+   "weak": [
+    40,
+    53
+   ],
+   "assist": [
+    72,
+    28
+   ]
+  },
+  {
+   "id": 88,
+   "name": "Masha",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_4d79ba6ebb0a0f2bf542917f0b19d056.png",
+   "roles": [
+    "tank",
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    15,
+    75
+   ],
+   "weak": [
+    17,
+    65
+   ],
+   "assist": [
+    93,
+    19
+   ]
+  },
+  {
+   "id": 89,
+   "name": "Wanwan",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_44bfa1dc44deb8d7620605faaa9ffae7.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    117,
+    96
+   ],
+   "weak": [
+    47,
+    23
+   ],
+   "assist": [
+    10,
+    70
+   ]
+  },
+  {
+   "id": 90,
+   "name": "Silvanna",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_5e7b297af7c6e32a420b897aa4998071.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    18,
+    57
+   ],
+   "weak": [
+    58
+   ],
+   "assist": [
+    93,
+    6
+   ]
+  },
+  {
+   "id": 91,
+   "name": "Cecilion",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_045399c265021d47da6512e6de20b64f.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    2,
+    82
+   ],
+   "weak": [
+    84,
+    17
+   ],
+   "assist": [
+    92,
+    19
+   ]
+  },
+  {
+   "id": 92,
+   "name": "Carmilla",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_6fb8f120dafdcbc1b5da2a2667016ad5.png",
+   "roles": [
+    "tank",
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    85,
+    37
+   ],
+   "weak": [
+    60,
+    89
+   ],
+   "assist": [
+    91,
+    36
+   ]
+  },
+  {
+   "id": 93,
+   "name": "Atlas",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_d974ac796678180ff8724b88e192898b.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    38,
+    15
+   ],
+   "weak": [
+    57,
+    31
+   ],
+   "assist": [
+    66,
+    121
+   ]
+  },
+  {
+   "id": 94,
+   "name": "Popol and Kupa",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_f37281ad588cf152cfafdd662f7edc9b.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "jungle",
+    "gold"
+   ],
+   "strong": [
+    100,
+    23,
+    101
+   ],
+   "weak": [
+    56,
+    8,
+    133
+   ],
+   "assist": [
+    132,
+    6,
+    93
+   ]
+  },
+  {
+   "id": 95,
+   "name": "Yu Zhong",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_9823ce4fe5eb89c0082b24f6d5ea67f6.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    108,
+    16
+   ],
+   "weak": [
+    53,
+    40
+   ],
+   "assist": [
+    38,
+    115
+   ]
+  },
+  {
+   "id": 96,
+   "name": "Luo Yi",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_26e03fd72532d11c7b32911b95b8d559.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    15,
+    23
+   ],
+   "weak": [
+    59,
+    117
+   ],
+   "assist": [
+    109,
+    8
+   ]
+  },
+  {
+   "id": 97,
+   "name": "Benedetta",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_b4a5e537894bdc00787e80e4d3ada5dd.png",
+   "roles": [
+    "fighter",
+    "assassin"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    54,
+    80
+   ],
+   "weak": [
+    74,
+    106
+   ],
+   "assist": [
+    32,
+    41
+   ]
+  },
+  {
+   "id": 98,
+   "name": "Khaleed",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_540a6a9d343842674ce002082366ec9d.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "roam"
+   ],
+   "strong": [
+    33,
+    115
+   ],
+   "weak": [
+    83,
+    26
+   ],
+   "assist": [
+    39,
+    8
+   ]
+  },
+  {
+   "id": 99,
+   "name": "Barats",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_6495be044c2d28106e200f6918391d54.png",
+   "roles": [
+    "tank",
+    "fighter"
+   ],
+   "lanes": [],
+   "strong": [
+    70,
+    20
+   ],
+   "weak": [
+    9,
+    31
+   ],
+   "assist": [
+    102,
+    55
+   ]
+  },
+  {
+   "id": 100,
+   "name": "Brody",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_cbb309b63cdf838fce79bd9cb95d4ed7.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    109,
+    113
+   ],
+   "weak": [
+    58,
+    89
+   ],
+   "assist": [
+    49,
+    74
+   ]
+  },
+  {
+   "id": 101,
+   "name": "Yve",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_d9b0a1d92b1c4b3643d6332fd66aa8e6.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    117,
+    99,
+    108
+   ],
+   "weak": [
+    113,
+    3,
+    8
+   ],
+   "assist": [
+    19,
+    41,
+    93
+   ]
+  },
+  {
+   "id": 102,
+   "name": "Mathilda",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_24d08ed788a9f5984bcf3b732ddcaf04.png",
+   "roles": [
+    "assassin",
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    23,
+    66
+   ],
+   "weak": [
+    10,
+    74
+   ],
+   "assist": [
+    3,
+    15
+   ]
+  },
+  {
+   "id": 103,
+   "name": "Paquito",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_5ab87805b9107b126a3bab64a8a199ad.png",
+   "roles": [
+    "fighter",
+    "assassin"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    23,
+    18
+   ],
+   "weak": [
+    10,
+    62
+   ],
+   "assist": [
+    55,
+    14
+   ]
+  },
+  {
+   "id": 104,
+   "name": "Gloo",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_c472fe0233e5ef84a3ac9ba4a229d09f.png",
+   "roles": [
+    "tank"
+   ],
+   "lanes": [
+    "exp",
+    "roam"
+   ],
+   "strong": [
+    91,
+    61
+   ],
+   "weak": [
+    40,
+    53
+   ],
+   "assist": [
+    15,
+    3
+   ]
+  },
+  {
+   "id": 105,
+   "name": "Beatrix",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_4687eca874feec9017b448a0b9110d65.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    49,
+    70
+   ],
+   "weak": [
+    15,
+    84
+   ],
+   "assist": [
+    78,
+    93
+   ]
+  },
+  {
+   "id": 106,
+   "name": "Phoveus",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_af21c0dd8b5308c27974bff900803a9a.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    89,
+    120,
+    26
+   ],
+   "weak": [
+    36,
+    57,
+    38
+   ],
+   "assist": [
+    41,
+    19,
+    6
+   ]
+  },
+  {
+   "id": 107,
+   "name": "Natan",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_da02742f59013365923b216420bc4082.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    6,
+    41
+   ],
+   "weak": [
+    3,
+    15
+   ],
+   "assist": [
+    32,
+    28
+   ]
+  },
+  {
+   "id": 108,
+   "name": "Aulus",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_1366d775809e52ee6526b5b58d93cdff.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    60,
+    1,
+    23
+   ],
+   "weak": [
+    10,
+    114,
+    8
+   ],
+   "assist": [
+    55,
+    112
+   ]
+  },
+  {
+   "id": 109,
+   "name": "Aamon",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_b3a7602fe7ffd1e54bf8ea79ceadfa72.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    115,
+    91
+   ],
+   "weak": [
+    2,
+    117
+   ],
+   "assist": [
+    14,
+    112
+   ]
+  },
+  {
+   "id": 110,
+   "name": "Valentina",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_24837021ec9d7aaf41b13fa55b6d13c9.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    60,
+    76
+   ],
+   "weak": [
+    21,
+    24,
+    69
+   ],
+   "assist": [
+    92,
+    93
+   ]
+  },
+  {
+   "id": 111,
+   "name": "Edith",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_daab57918de01a6d5bb2ed6f45808a7e.png",
+   "roles": [
+    "tank",
+    "marksman"
+   ],
+   "lanes": [
+    "exp",
+    "roam"
+   ],
+   "strong": [
+    16,
+    108
+   ],
+   "weak": [
+    60,
+    89
+   ],
+   "assist": [
+    19,
+    93
+   ]
+  },
+  {
+   "id": 112,
+   "name": "Floryn",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_5a57b91e4914cf071a3849e352e530a5.png",
+   "roles": [
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    59,
+    20
+   ],
+   "weak": [
+    8,
+    3
+   ],
+   "assist": [
+    82,
+    72
+   ]
+  },
+  {
+   "id": 113,
+   "name": "Yin",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_ee1c12c84f49514a30e405fb5c617796.png",
+   "roles": [
+    "fighter",
+    "assassin"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    18,
+    91
+   ],
+   "weak": [
+    117,
+    77
+   ],
+   "assist": [
+    102,
+    14
+   ]
+  },
+  {
+   "id": 114,
+   "name": "Melissa",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_1fa7436301fea3f13fbcd4772051d22d.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    27,
+    16
+   ],
+   "weak": [
+    115,
+    5
+   ],
+   "assist": [
+    6,
+    19
+   ]
+  },
+  {
+   "id": 115,
+   "name": "Xavier",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_df0a8dfc494f85ed9bbc4512cc1e5d3c.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    60,
+    76
+   ],
+   "weak": [
+    97,
+    21,
+    24
+   ],
+   "assist": [
+    92,
+    93
+   ]
+  },
+  {
+   "id": 116,
+   "name": "Julian",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_5511ddc0ad2789b525f32ef572b017eb.png",
+   "roles": [
+    "fighter",
+    "assassin"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    91,
+    64
+   ],
+   "weak": [
+    118,
+    73
+   ],
+   "assist": [
+    55,
+    48
+   ]
+  },
+  {
+   "id": 117,
+   "name": "Fredrinn",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_dea170bfd5f26c41fb04e5edf72afedb.png",
+   "roles": [
+    "tank",
+    "fighter"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    66,
+    15
+   ],
+   "weak": [
+    40,
+    53
+   ],
+   "assist": [
+    55,
+    112
+   ]
+  },
+  {
+   "id": 118,
+   "name": "Joy",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_d3a3a55c22000ae78732fed8cba2efef.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    115,
+    38
+   ],
+   "weak": [
+    74,
+    78
+   ],
+   "assist": [
+    55,
+    49
+   ]
+  },
+  {
+   "id": 119,
+   "name": "Novaria",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_57eeea6d5bd8d21229de8df79751db9f.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    15,
+    46
+   ],
+   "weak": [
+    3,
+    21
+   ],
+   "assist": [
+    105,
+    18
+   ]
+  },
+  {
+   "id": 120,
+   "name": "Arlott",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_f666faa5ec6be5353f10dcd1d8997a42.png",
+   "roles": [
+    "fighter",
+    "assassin"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    27,
+    16
+   ],
+   "weak": [
+    72,
+    117
+   ],
+   "assist": [
+    41,
+    93
+   ]
+  },
+  {
+   "id": 121,
+   "name": "Ixia",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_f070d82521ecd2e14d4ef3f25880830a.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    117,
+    11
+   ],
+   "weak": [
+    3,
+    109
+   ],
+   "assist": [
+    117,
+    11
+   ]
+  },
+  {
+   "id": 122,
+   "name": "Nolan",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_9012ee9f73fbb4db4e1953e5fb5172e1.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    60,
+    15
+   ],
+   "weak": [
+    72,
+    117
+   ],
+   "assist": [
+    6,
+    41
+   ]
+  },
+  {
+   "id": 123,
+   "name": "Cici",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_60e3e11da30f404c77fff9e22d3bdc72.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    117,
+    19
+   ],
+   "weak": [
+    3,
+    62
+   ],
+   "assist": [
+    55,
+    112
+   ]
+  },
+  {
+   "id": 124,
+   "name": "Chip",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_79224d297f14377ad2eda8543432330d.png",
+   "roles": [
+    "tank",
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    38,
+    18,
+    121
+   ],
+   "weak": [
+    99,
+    6
+   ],
+   "assist": [
+    28,
+    60,
+    75
+   ]
+  },
+  {
+   "id": 125,
+   "name": "Zhuxin",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_595f85bc90df3889c711c6b1f02dc02d.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    33,
+    94
+   ],
+   "weak": [
+    3,
+    17
+   ],
+   "assist": [
+    123,
+    71,
+    70
+   ]
+  },
+  {
+   "id": 126,
+   "name": "Suyou",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_5e4ca70172332dde18bb1dc158ccc5c8.png",
+   "roles": [
+    "fighter",
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    121,
+    115
+   ],
+   "weak": [
+    114,
+    77
+   ],
+   "assist": [
+    14,
+    6
+   ]
+  },
+  {
+   "id": 127,
+   "name": "Lukas",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_63040edd0cf15b815fcbbb8b2d08d7f7.png",
+   "roles": [
+    "fighter"
+   ],
+   "lanes": [
+    "exp",
+    "jungle"
+   ],
+   "strong": [
+    60,
+    121
+   ],
+   "weak": [
+    17,
+    57,
+    116
+   ],
+   "assist": [
+    93,
+    6,
+    41
+   ]
+  },
+  {
+   "id": 128,
+   "name": "Kalea",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_4f3d4649e301c76daf20bd8811f3095c.png",
+   "roles": [
+    "fighter",
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    18,
+    61
+   ],
+   "weak": [
+    48,
+    19
+   ],
+   "assist": [
+    15,
+    42,
+    13
+   ]
+  },
+  {
+   "id": 129,
+   "name": "Zetian",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_8d965f05f84621a51f799aeb8fb5f4c4.png",
+   "roles": [
+    "mage"
+   ],
+   "lanes": [
+    "mid"
+   ],
+   "strong": [
+    2,
+    16
+   ],
+   "weak": [
+    110
+   ],
+   "assist": [
+    112,
+    14
+   ]
+  },
+  {
+   "id": 130,
+   "name": "Obsidia",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_9c3daef5625bfade5c4cb8a219845dd3.png",
+   "roles": [
+    "marksman"
+   ],
+   "lanes": [
+    "gold"
+   ],
+   "strong": [
+    21,
+    22,
+    47
+   ],
+   "weak": [
+    12,
+    18
+   ],
+   "assist": [
+    55,
+    34
+   ]
+  },
+  {
+   "id": 131,
+   "name": "Sora",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_8143d7bbd4318d7c699908e808de885e.png",
+   "roles": [
+    "fighter",
+    "assassin"
+   ],
+   "lanes": [
+    "exp"
+   ],
+   "strong": [
+    18,
+    1,
+    60
+   ],
+   "weak": [
+    57,
+    17,
+    120
+   ],
+   "assist": [
+    41,
+    6,
+    19
+   ]
+  },
+  {
+   "id": 132,
+   "name": "Marcel",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_df7603c292198bf4aa7b551d401ea5c1.png",
+   "roles": [
+    "support"
+   ],
+   "lanes": [
+    "roam"
+   ],
+   "strong": [
+    18,
+    38
+   ],
+   "weak": [
+    84,
+    83
+   ],
+   "assist": [
+    60,
+    121
+   ]
+  },
+  {
+   "id": 133,
+   "name": "Hirara",
+   "iconUrl": "https://akmweb.youngjoygame.com/web/svnres/img/test/homepage_2_2_16_1235_1/100_71224844b111f09367df00e4f9b97753.png",
+   "roles": [
+    "assassin"
+   ],
+   "lanes": [
+    "jungle"
+   ],
+   "strong": [
+    52,
+    121,
+    113,
+    56
+   ],
+   "weak": [
+    3,
+    24
+   ],
+   "assist": [
+    55,
+    19
+   ]
+  }
+ ]
+}

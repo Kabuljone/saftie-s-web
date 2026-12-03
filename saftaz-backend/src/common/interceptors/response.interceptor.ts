@@ -2,13 +2,13 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nes
 import { Reflector } from '@nestjs/core';
 import { Observable, map } from 'rxjs';
 import { RESPONSE_MESSAGE_KEY } from '../decorators/response-message.decorator';
-import { PageMeta, Paginated } from '../dto/pagination.dto';
+import { PageMeta, Paginated, WithMeta } from '../dto/pagination.dto';
 
 export interface Envelope<T> {
   success: true;
   data: T;
   message: string;
-  meta?: PageMeta;
+  meta?: PageMeta | Record<string, unknown>;
 }
 
 /** Wraps every successful JSON response in `{ success, data, message, meta? }`. */
@@ -23,6 +23,9 @@ export class ResponseInterceptor implements NestInterceptor {
       map((value: unknown) => {
         if (value instanceof Paginated) {
           return { success: true, data: value.items, message, meta: value.meta } satisfies Envelope<unknown>;
+        }
+        if (value instanceof WithMeta) {
+          return { success: true, data: value.data, message, meta: value.meta } satisfies Envelope<unknown>;
         }
         return { success: true, data: value ?? null, message } satisfies Envelope<unknown>;
       }),

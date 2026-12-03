@@ -213,3 +213,7 @@ export const putGameStats = (streamerId: string, items: GameStatInput[]) =>
   apiRequest<GameStat[]>(`/streamers/${streamerId}/game-stats`, { method: "PUT", body: { items } }).then((r) => r.data);
 export const syncVideos = () =>
   apiRequest<VideoSyncResult>("/videos/sync", { method: "POST", query: { streamer: siteConfig.streamerSlug } }).then((r) => r.data);
+
+/** ADMIN: refresh the MLBB hero roster + relations from the data source now. */
+export const syncHeroes = () =>
+  apiRequest<{ heroes: number; updatedAt: string }>("/games/mlbb/heroes/sync", { method: "POST" }).then((r) => r.data);

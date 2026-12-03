@@ -153,3 +153,30 @@ Videos are imported automatically from the public YouTube RSS feed (`https://www
 - OAuth callback redirects users who are not onboarded to `FRONTEND_URL/welcome?next=<path>`; `/auth/me` returns `onboarded`.
 - `POST /videos/sync` → `{ streamerId, status, fetched, created, updated }`.
 - `kickFollowers` is always `null` (the official Kick API exposes no follower count).
+
+### MLBB heroes (full roster)
+
+All MLBB heroes (133 as of Dec 2026) with Moonton's official hero relations, imported from Rone Arena API (`https://arena.rone.dev/api`, community API serving Moonton data; credit: "Game data © Moonton", Rone Arena API by ridwaanhall). Stored in `mlbb_heroes`; refreshed weekly (checked daily), seeded from the bundled snapshot (`scripts/mlbb-snapshot.mjs` regenerates it) when empty; a failed or partial fetch (< 100 heroes) never replaces existing data.
+
+```ts
+type HeroRole = 'Tank' | 'Fighter' | 'Assassin' | 'Mage' | 'Marksman' | 'Support';
+type HeroLane = 'exp' | 'mid' | 'roam' | 'jungle' | 'gold';
+type Hero = {
+  id: number;              // Moonton hero id
+  slug: string;            // "Yi Sun-shin" → yi-sun-shin, "X.Borg" → x-borg, "Chang'e" → change
+  name: string;
+  iconUrl: string | null;  // official icon, original Moonton CDN URL (https://akmweb.youngjoygame.com/...)
+  roles: HeroRole[];       // 1–2 roles
+  role: HeroRole;          // first role (compatibility)
+  lanes: HeroLane[];       // may be empty
+  counters: string[];      // slugs this hero is strong against (own "strong" ∪ heroes listing it as "weak")
+  counteredBy: string[];   // slugs strong against this hero (own "weak" ∪ heroes listing it as "strong")
+  synergy: string[];       // good teammates ("assist")
+  tips: string;            // English hand-written tip, or '' (clients build a data-only description)
+};
+```
+
+- `GET /games/mlbb/heroes?role=&lane=&q=` → `Hero[]`, `meta: { source: string; updatedAt: string; total: number }`. Replaces the earlier `Hero` shape (`role`, `counters`, `counteredBy`, Mongolian `tips`).
+- `POST /games/mlbb/heroes/sync` (ADMIN) → `{ heroes: number; updatedAt: string }`; 503 when the source is unreachable or incomplete. Audit-logged (`mlbb.heroes.sync`).
+- Env: `MLBB_DATA_API` (default `https://arena.rone.dev/api`), `MLBB_IMPORT_ENABLED` (default `true`).
+- Counter tool scoring (client): per candidate, +2 for each picked enemy it counters, −1.5 for each picked enemy that counters it; tie-break by enemies countered, then name; optional lane filter.

@@ -488,3 +488,22 @@ model AuditLog {
   @@index([action])
   @@map("audit_logs")
 }
+
+/// Mobile Legends hero roster + Moonton's official relations (counters / countered by / synergy).
+/// Refreshed weekly from Rone Arena API; seeded from the bundled snapshot.
+model MlbbHero {
+  id        Int      @id
+  slug      String   @unique
+  name      String
+  iconUrl   String?  @map("icon_url")
+  roles     String[]
+  lanes     String[]
+  strong    Int[]
+  weak      Int[]
+  assist    Int[]
+  tips      String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("mlbb_heroes")
+}
