@@ -7,7 +7,7 @@ import type { Video } from "@/types";
 export function VideoCard({ video, onPlay, className }: { video: Video; onPlay?: () => void; className?: string }) {
   const body = (
     <>
-      <div className="relative overflow-hidden rounded-[var(--radius-control)]">
+      <div className="relative overflow-hidden rounded-[var(--radius-control)] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-1 group-hover:scale-[1.02] group-hover:shadow-[0_18px_36px_-20px_#000]">
         <Thumbnail src={video.thumbnailUrl} alt={video.title} seed={video.id + video.title} label={video.title} />
         <span className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all group-hover:bg-black/30 group-hover:opacity-100">
           <span className="flex size-12 items-center justify-center rounded-full bg-primary text-white shadow-lg">
@@ -37,13 +37,13 @@ export function VideoCard({ video, onPlay, className }: { video: Video; onPlay?:
 
   if (onPlay) {
     return (
-      <button type="button" onClick={onPlay} className={cn("group block w-full text-left", className)} aria-label={`${video.title} — тоглуулах`}>
+      <button type="button" data-reveal onClick={onPlay} className={cn("group block w-full text-left", className)} aria-label={`${video.title} — тоглуулах`}>
         {body}
       </button>
     );
   }
   return (
-    <a href={video.videoUrl} target="_blank" rel="noopener noreferrer" className={cn("group block", className)}>
+    <a href={video.videoUrl} data-reveal target="_blank" rel="noopener noreferrer" className={cn("group block", className)}>
       {body}
     </a>
   );

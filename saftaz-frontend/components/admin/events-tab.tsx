@@ -69,7 +69,7 @@ export function EventsTab() {
     <>
       <Panel title="Эвент удирдах" actions={<Button size="sm" onClick={() => open("new")}><Plus /> Эвент нэмэх</Button>}>
         <ErrorNote error={error ?? (!editing ? actionError : null)} />
-        <div className="overflow-x-auto">
+        <div data-lenis-prevent className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-sm">
             <thead className="border-b border-border">
               <tr>

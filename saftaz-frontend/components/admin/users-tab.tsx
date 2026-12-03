@@ -44,7 +44,7 @@ export function UsersTab() {
       }
     >
       <ErrorNote error={error ?? actionError} />
-      <div className="overflow-x-auto">
+      <div data-lenis-prevent className="overflow-x-auto">
         <table className="w-full min-w-[36rem] text-sm">
           <thead className="border-b border-border">
             <tr>

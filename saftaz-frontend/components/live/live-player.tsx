@@ -54,8 +54,8 @@ export function LivePlayer({ current: initial, className, compact = false }: { c
           >
             <Thumbnail src={stream?.thumbnailUrl} alt={stream?.title ?? "SAFTAZ LIVE"} seed="live-hero" mark={false} className="absolute inset-0 aspect-auto size-full" />
             <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
-            <span className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary/90 text-white shadow-[0_0_60px_-5px_rgb(118_84_217)] transition-transform group-hover:scale-110 sm:size-20">
-              <Play className="size-7 translate-x-0.5 fill-current sm:size-8" />
+            <span className="absolute left-1/2 top-1/2 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary/90 text-white shadow-[0_0_60px_-5px_rgb(118_84_217)] transition-transform group-hover:scale-110 sm:size-16 lg:size-20">
+              <Play className="size-5 translate-x-0.5 fill-current sm:size-7 lg:size-8" />
             </span>
             <span className="absolute left-3 top-3 sm:left-4 sm:top-4">
               <LiveBadge live={current.live} />
@@ -66,9 +66,9 @@ export function LivePlayer({ current: initial, className, compact = false }: { c
               </span>
             )}
             {!compact && stream && (
-              <span className="absolute inset-x-4 bottom-4 text-left">
+              <span className="absolute inset-x-3 bottom-3 text-left sm:inset-x-4 sm:bottom-4">
                 <span className="block text-xs font-medium text-accent">{stream.gameName}</span>
-                <span className="mt-1 line-clamp-2 block text-base font-semibold sm:text-xl">{stream.title}</span>
+                <span className="mt-1 line-clamp-2 block text-sm font-semibold leading-snug sm:text-xl">{stream.title}</span>
               </span>
             )}
           </button>

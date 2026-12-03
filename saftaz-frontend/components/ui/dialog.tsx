@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import { lockScroll } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface DialogProps {
@@ -22,7 +23,9 @@ export function Dialog({ open, onClose, title, children, className, side = "cent
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    lockScroll(true);
     return () => {
+      lockScroll(false);
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
@@ -34,6 +37,7 @@ export function Dialog({ open, onClose, title, children, className, side = "cent
     <div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <div
+        data-lenis-prevent
         className={cn(
           side === "center"
             ? "absolute left-1/2 top-1/2 max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[var(--radius-card)]"

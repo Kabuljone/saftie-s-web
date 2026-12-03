@@ -3,7 +3,7 @@
 import { Bell, CalendarCheck, Check, Coins, LayoutDashboard, LogIn, LogOut, Menu, User as UserIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/shared/avatar";
 import { LiveBadge } from "@/components/shared/live-badge";
 import { Logo } from "@/components/shared/logo";
@@ -55,6 +55,23 @@ export function SiteHeader({ live: initialLive }: { live: boolean }) {
   const [menu, setMenu] = useState(false);
   const { user, loading, logout, hasRole } = useAuth();
   const menuRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const [capsule, setCapsule] = useState<{ x: number; w: number } | null>(null);
+
+  // Sliding glass capsule under the active nav item
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const update = () => {
+      const active = nav.querySelector<HTMLElement>("a[aria-current=page]");
+      setCapsule(active && active.offsetWidth ? { x: active.offsetLeft, w: active.offsetWidth } : null);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(nav);
+    void document.fonts?.ready.then(update);
+    return () => ro.disconnect();
+  }, [pathname]);
 
   useEffect(() => {
     if (!menu) return;
@@ -68,27 +85,30 @@ export function SiteHeader({ live: initialLive }: { live: boolean }) {
   const canAdmin = hasRole("ADMIN", "STREAMER");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-bg/80 backdrop-blur-xl">
+    <header data-site-header className="sticky top-0 z-50 border-b border-border/80 bg-bg/80 backdrop-blur-xl">
       <div className="container-x flex h-16 items-center gap-4">
         <Link href="/" className="shrink-0" aria-label="SAFTAZ нүүр хуудас">
           <Logo />
         </Link>
 
-        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Үндсэн цэс">
+        <nav ref={navRef} className="relative ml-4 hidden items-center gap-1 lg:flex" aria-label="Үндсэн цэс">
+          <span
+            aria-hidden="true"
+            className="nav-capsule"
+            style={{ width: capsule?.w ?? 0, transform: `translateX(${capsule?.x ?? 0}px)`, opacity: capsule ? 1 : 0 }}
+          />
           {mainNav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
               className={cn(
-                "relative rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                "relative z-[1] rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive(pathname, item.href) ? "text-fg" : "text-muted hover:text-fg",
               )}
             >
               {item.label}
               {item.href === "/live" && live && <span className="absolute right-1 top-1.5 size-1.5 animate-live rounded-full bg-live" />}
-              {isActive(pathname, item.href) && (
-                <span className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-gradient-to-r from-primary to-accent" />
-              )}
             </Link>
           ))}
         </nav>

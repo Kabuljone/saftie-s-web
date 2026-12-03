@@ -12,7 +12,7 @@ export function AuditTab() {
   return (
     <Panel title="Үйлдлийн бүртгэл (audit log)">
       <ErrorNote error={error} />
-      <div className="overflow-x-auto">
+      <div data-lenis-prevent className="overflow-x-auto">
         <table className="w-full min-w-[36rem] text-sm">
           <thead className="border-b border-border">
             <tr>

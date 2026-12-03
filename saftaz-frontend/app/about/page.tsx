@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Gamepad2, Heart, Mail, Trophy } from "lucide-react";
 import { GameStatsGrid } from "@/components/gaming/game-stats-grid";
+import { WordReveal } from "@/components/motion/word-reveal";
 import { LogoMark } from "@/components/shared/logo";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { SocialIcon, socialLabels } from "@/components/shared/social-icon";
@@ -35,7 +36,7 @@ export default async function AboutPage() {
           <div className="text-center md:text-left">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Streamer Profile</p>
             <h1 className="mt-2 font-display text-4xl font-bold sm:text-5xl">{streamer.displayName}</h1>
-            <p className="mx-auto mt-4 max-w-2xl text-muted md:mx-0">{streamer.bio}</p>
+            <WordReveal className="mx-auto mt-4 max-w-2xl text-muted md:mx-0" text={streamer.bio} />
             <dl className="mt-6 flex flex-wrap justify-center gap-6 md:justify-start">
               {[
                 ["Followers", mockStreamerStats.followers],

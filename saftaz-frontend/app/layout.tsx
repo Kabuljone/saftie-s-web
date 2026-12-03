@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Unbounded } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { MotionProvider } from "@/components/motion/motion-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { AuthProvider } from "@/hooks/use-auth";
 import { PointsProvider } from "@/hooks/use-points";
@@ -41,6 +42,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="mn" className={`${geist.variable} ${unbounded.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        {/* Refraction map for the liquid-glass header (used via backdrop-filter: url(#liquid)) */}
+        <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+          <filter id="liquid" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.02" numOctaves={2} seed={11} result="n" />
+            <feGaussianBlur in="n" stdDeviation="2.5" result="nb" />
+            <feDisplacementMap in="SourceGraphic" in2="nb" scale={26} xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
         <AuthProvider>
           <ToastProvider>
           <PointsProvider>
@@ -53,6 +62,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter socials={streamer.socials} />
+          <MotionProvider />
           </RealtimeProvider>
           </PointsProvider>
           </ToastProvider>

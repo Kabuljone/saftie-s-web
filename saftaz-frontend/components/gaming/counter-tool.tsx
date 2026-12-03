@@ -86,7 +86,7 @@ export function CounterTool({ heroes }: { heroes: Hero[] }) {
         </div>
 
         {/* hero grid */}
-        <ul className="mt-4 grid max-h-[26rem] grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-6 lg:grid-cols-5 xl:grid-cols-6">
+        <ul data-lenis-prevent className="mt-4 grid max-h-[26rem] grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-6 lg:grid-cols-5 xl:grid-cols-6">
           {filtered.map((h) => {
             const selected = enemies.includes(h.slug);
             const disabled = !selected && enemies.length >= MAX_ENEMIES;

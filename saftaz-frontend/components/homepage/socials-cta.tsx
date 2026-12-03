@@ -1,3 +1,4 @@
+import { WordReveal } from "@/components/motion/word-reveal";
 import { SocialIcon, socialLabels } from "@/components/shared/social-icon";
 import type { SocialLink } from "@/types";
 
@@ -18,8 +19,8 @@ export function SocialsCta({ socials }: { socials: SocialLink[] }) {
         <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Follow</p>
-            <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Хаана ч бай, хамт байя</h2>
-            <p className="mt-3 text-muted">Шинэ видео, LIVE мэдэгдэл, giveaway-г хамгийн түрүүнд аваарай.</p>
+            <WordReveal as="h2" className="mt-2 font-display text-3xl font-bold sm:text-4xl" text="Хаана ч бай, хамт байя" />
+            <WordReveal className="mt-3 text-muted" text="Шинэ видео, LIVE мэдэгдэл, giveaway-г хамгийн түрүүнд аваарай." />
           </div>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {socials.map((s) => (

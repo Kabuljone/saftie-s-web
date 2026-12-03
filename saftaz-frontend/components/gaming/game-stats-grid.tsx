@@ -1,4 +1,5 @@
 import { Gamepad2, Swords, Trophy } from "lucide-react";
+import { CountUp } from "@/components/motion/count-up";
 import { gradientFor } from "@/lib/utils";
 import type { GameStat } from "@/types";
 
@@ -25,16 +26,16 @@ export function GameStatsGrid({ stats }: { stats: GameStat[] }) {
               </div>
               <div>
                 <dt className="text-[11px] uppercase tracking-wide text-muted">Win rate</dt>
-                <dd className="mt-1 text-sm font-bold text-accent">{s.winRate != null ? `${s.winRate}%` : "—"}</dd>
+                <dd className="mt-1 text-sm font-bold text-accent">{s.winRate != null ? <CountUp value={`${s.winRate}%`} /> : "—"}</dd>
               </div>
               <div>
                 <dt className="flex items-center gap-1 text-[11px] uppercase tracking-wide text-muted"><Swords className="size-3" /> Match</dt>
-                <dd className="mt-1 text-sm font-bold">{s.matches?.toLocaleString("en-US") ?? "—"}</dd>
+                <dd className="mt-1 text-sm font-bold">{s.matches != null ? <CountUp value={s.matches.toLocaleString("en-US")} /> : "—"}</dd>
               </div>
             </dl>
             {s.winRate != null && (
               <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${Math.min(100, s.winRate)}%` }} />
+                <div data-bar className="h-full rounded-full bg-gradient-to-r from-primary to-accent" style={{ width: `${Math.min(100, s.winRate)}%` }} />
               </div>
             )}
           </div>
