@@ -1,5 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import * as Sentry from '@sentry/nestjs';
 import type { Response } from 'express';
 
 interface ErrorBody {
@@ -21,6 +22,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       this.logger.warn(body.message);
     } else if (status >= 500) {
       this.logger.error(exception instanceof Error ? exception.stack : String(exception));
+      // Unexpected server errors only (no-op when Sentry is not initialised).
+      Sentry.captureException(exception);
     }
     if (res.headersSent) return;
     res.status(status).json(body);

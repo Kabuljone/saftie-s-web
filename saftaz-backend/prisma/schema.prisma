@@ -87,6 +87,8 @@ model User {
   giveawayEntries   GiveawayEntry[]
   notifications     Notification[]
   auditLogs         AuditLog[]
+  dailyCheckins     DailyCheckin[]
+  watchSessions     WatchSession[]
 
   @@index([role])
   @@index([createdAt])
@@ -115,6 +117,8 @@ model Streamer {
   giveaways         Giveaway[]
   events            Event[]
   auditLogs         AuditLog[]
+  dailyCheckins     DailyCheckin[]
+  watchSessions     WatchSession[]
 
   @@map("streamers")
 }
@@ -305,6 +309,51 @@ model PointTransaction {
   @@index([userId, createdAt])
   @@index([streamerId, createdAt])
   @@map("point_transactions")
+}
+
+/// One row per viewer per Ulaanbaatar calendar day (spec phase 2: daily check-in).
+/// The unique constraint makes a second check-in on the same day impossible, even concurrently.
+model DailyCheckin {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  streamerId String   @map("streamer_id") @db.Uuid
+  /// Calendar day in Asia/Ulaanbaatar (UTC+8)
+  day        DateTime @db.Date
+  streak     Int
+  reward     Int
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, streamerId, day])
+  @@index([streamerId, day])
+  @@map("daily_checkins")
+}
+
+/// Watch-time points state per viewer and streamer. The row is locked (SELECT ... FOR UPDATE)
+/// for every heartbeat, so spacing and the daily cap hold across restarts and API instances.
+model WatchSession {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  streamerId      String    @map("streamer_id") @db.Uuid
+  /// Ulaanbaatar calendar day that today_total refers to
+  day             DateTime  @db.Date
+  todayTotal      Int       @default(0) @map("today_total")
+  lastHeartbeatAt DateTime? @map("last_heartbeat_at") @db.Timestamptz(6)
+  /// The day's single `watch_live` point transaction (its amount grows per heartbeat)
+  transactionId   String?   @map("transaction_id") @db.Uuid
+  lastStreamId    String?   @map("last_stream_id") @db.Uuid
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, streamerId])
+  @@index([streamerId])
+  @@map("watch_sessions")
 }
 
 model Giveaway {

@@ -1,3 +1,5 @@
+// Must be the first import: sets up Sentry before anything else loads.
+import './instrument';
 import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';

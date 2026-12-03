@@ -12,6 +12,12 @@ COPY package.json package-lock.json ./
 COPY prisma ./prisma
 RUN npm ci
 
+# ---- tools: migrations + seed (used by docker-compose.local.yml) ----
+FROM deps AS tools
+COPY tsconfig.json ./
+COPY src ./src
+CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
+
 # ---- build ----
 FROM deps AS build
 COPY tsconfig.json tsconfig.build.json nest-cli.json ./
@@ -27,7 +33,8 @@ COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node prisma ./prisma
 COPY --chown=node:node package.json ./
 COPY --chown=node:node docker/entrypoint.sh ./docker/entrypoint.sh
-RUN chmod +x ./docker/entrypoint.sh
+# Strip Windows line endings in case the file was checked out with CRLF.
+RUN sed -i 's/\r$//' ./docker/entrypoint.sh && chmod +x ./docker/entrypoint.sh
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \

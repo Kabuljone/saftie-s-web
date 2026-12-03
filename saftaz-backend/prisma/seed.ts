@@ -11,6 +11,7 @@ import {
   StreamerMemberRole,
   VideoCategory,
 } from '@prisma/client';
+import { addDays, checkinReward, dayToDate, ubDay } from '../src/community/earn.util';
 
 const prisma = new PrismaClient();
 
@@ -269,6 +270,69 @@ async function main(): Promise<void> {
     if (!(await prisma.event.findFirst({ where: { streamerId: streamer.id, title: e.title } }))) {
       await prisma.event.create({ data: { streamerId: streamer.id, ...e } });
     }
+  }
+
+  // --- Daily check-ins & watch points (phase 2) -------------------------------
+  // A few viewers checked in yesterday and the day before (streak 2) and watched
+  // yesterday's stream. Re-running adds nothing: rows are keyed by user + day.
+  const today = ubDay(new Date());
+  for (const userId of viewerIds.slice(0, 3)) {
+    for (const [offset, streak] of [[-2, 1], [-1, 2]] as const) {
+      const day = dayToDate(addDays(today, offset));
+      const exists = await prisma.dailyCheckin.findUnique({
+        where: { userId_streamerId_day: { userId, streamerId: streamer.id, day } },
+      });
+      if (exists) continue;
+      const reward = checkinReward(streak);
+      await prisma.$transaction(async (tx) => {
+        const row = await tx.dailyCheckin.create({
+          data: { userId, streamerId: streamer.id, day, streak, reward, createdAt: new Date(day.getTime() + 3600_000) },
+        });
+        await tx.point.update({
+          where: { userId_streamerId: { userId, streamerId: streamer.id } },
+          data: { balance: { increment: reward } },
+        });
+        await tx.pointTransaction.create({
+          data: {
+            userId,
+            streamerId: streamer.id,
+            amount: reward,
+            reason: 'daily_checkin',
+            refType: 'daily_checkin',
+            refId: row.id,
+            createdAt: row.createdAt,
+          },
+        });
+      });
+    }
+  }
+  const yesterday = dayToDate(addDays(today, -1));
+  for (const [i, userId] of viewerIds.slice(0, 5).entries()) {
+    const exists = await prisma.watchSession.findUnique({
+      where: { userId_streamerId: { userId, streamerId: streamer.id } },
+    });
+    if (exists) continue;
+    const minutes = 180 - i * 30;
+    const at = new Date(yesterday.getTime() + 13 * 3600_000);
+    await prisma.$transaction(async (tx) => {
+      await tx.point.update({
+        where: { userId_streamerId: { userId, streamerId: streamer.id } },
+        data: { balance: { increment: minutes } },
+      });
+      const txRow = await tx.pointTransaction.create({
+        data: { userId, streamerId: streamer.id, amount: minutes, reason: 'watch_live', refType: 'watch_live', createdAt: at },
+      });
+      await tx.watchSession.create({
+        data: {
+          userId,
+          streamerId: streamer.id,
+          day: yesterday,
+          todayTotal: minutes,
+          lastHeartbeatAt: new Date(at.getTime() + minutes * 60_000),
+          transactionId: txRow.id,
+        },
+      });
+    });
   }
 
   // --- Notifications ----------------------------------------------------------

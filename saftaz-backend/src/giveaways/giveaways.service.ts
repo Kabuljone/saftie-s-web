@@ -8,6 +8,7 @@ import { toGiveaway, toPublicUser } from '../common/mappers';
 import type { AuthUser } from '../common/types';
 import { PointsService } from '../community/points.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { RealtimeGateway } from '../notifications/realtime.gateway';
 import { pickWinners } from './draw.util';
 import { CreateGiveawayDto, GiveawayQueryDto, UpdateGiveawayDto } from './dto/giveaway.dto';
 
@@ -27,6 +28,7 @@ export class GiveawaysService {
     private readonly points: PointsService,
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
+    private readonly realtime: RealtimeGateway,
   ) {}
 
   async list(q: GiveawayQueryDto, user?: AuthUser) {
@@ -62,7 +64,7 @@ export class GiveawaysService {
 
   /** Enter a giveaway. Entry creation and point payment are one transaction. */
   async enter(id: string, user: AuthUser) {
-    await this.prisma.$transaction(async (tx) => {
+    await this.points.transaction(async (tx) => {
       const g = await tx.giveaway.findUnique({ where: { id } });
       if (!g || g.status === GiveawayStatus.DRAFT) throw new NotFoundException('Giveaway not found');
       if (g.status !== GiveawayStatus.OPEN) throw new BadRequestException('This giveaway is not open');
@@ -159,6 +161,7 @@ export class GiveawaysService {
     });
 
     const result = await this.get(id, user);
+    this.realtime.emitGiveawayDrawn({ giveawayId: id, winners: result.winners });
     return { ...result, drawnWinnerIds: winners.map((w) => w.userId) };
   }
 

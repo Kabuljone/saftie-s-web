@@ -12,5 +12,6 @@
   },
   "setupFiles": [
     "reflect-metadata"
-  ]
+  ],
+  "testTimeout": 30000
 }

@@ -102,10 +102,17 @@ docker/           container entrypoint
   - The `(giveaway_id, user_id)` unique constraint stops double entries.
   - The draw locks the giveaway row (`SELECT … FOR UPDATE`) and picks winners with `crypto.randomInt` (Fisher–Yates).
   - A giveaway can only be drawn once; a second draw returns `409`.
+- **Earning points** (Ulaanbaatar calendar days, UTC+8; rules in `src/community/earn.util.ts`):
+  - `POST /community/checkin`: once per day, 50 points +10 per consecutive day, max 100. The check-in row, balance and history row are one transaction; the unique `(user_id, streamer_id, day)` constraint makes a second or simultaneous check-in return `409`.
+  - `POST /community/watch/heartbeat` `{ streamId }`: the `/live` page sends it every 60 s while a stream is LIVE. 1 point per accepted heartbeat, at most 240 a day; heartbeats less than 50 s after the last accepted one return `awarded: 0`. The viewer's `watch_sessions` row is locked (`SELECT … FOR UPDATE`) for each heartbeat, so the rules hold across restarts and several API instances. Each day has one `watch_live` history row whose amount grows.
+- **Real-time (Socket.IO `/realtime`).** `stream.status` (CurrentStream shape, when LIVE/OFFLINE changes), `notification` and `points.updated` (to room `user:<id>`), `giveaway.drawn` (broadcast). `points.updated` is sent only after the point transaction commits: open point transactions with `PointsService.transaction()`.
+- **Uploads.** `POST /uploads/presign` `{ folder, filename, contentType, size }` returns a 5-minute R2 URL with Content-Type and Content-Length signed in. JPEG/PNG/WebP/GIF only, max 5 MB, key `<folder>/<uuid>.<ext>`. Returns `503` unless all `R2_*` variables (including `R2_PUBLIC_URL`) are set.
+- **Error monitoring.** Sentry (`src/instrument.ts`, loaded first in `main.ts`) is active only when `SENTRY_DSN` is set. It reports unexpected 5xx errors and sends no personal data (no user fields, cookies, headers, bodies, query strings or SQL values).
 - **Rate limiting:**
   - 120 requests/min per IP by default
   - 30/min on `/auth/*`
-  - 10/min on giveaway entry
+  - 10/min on giveaway entry and on check-in
+  - 6/min on watch heartbeats
 - **Audit logs** are written for every streamer and admin change, and for logins.
 
 ## Environment variables
@@ -132,7 +139,9 @@ These are extra:
 | `DEFAULT_STREAMER_SLUG` | Which streamer this deployment serves |
 | `STREAM_SYNC_ENABLED` | Turns the 60-second live-status scheduler on or off |
 | `DEV_LOGIN_ENABLED` | Enables the local dev login shortcut |
-| `R2_PUBLIC_URL` | Optional public URL for uploaded files |
+| `R2_PUBLIC_URL` | Public base URL for uploaded files (required for uploads) |
+| `SENTRY_DSN` | Enables Sentry error monitoring (empty = off) |
+| `SENTRY_ENVIRONMENT` | Sentry environment name, defaults to `NODE_ENV` |
 
 Each OAuth app must use this redirect URI: `${BACKEND_URL}/api/v1/auth/callback/google` (or `/discord`).
 
@@ -146,3 +155,5 @@ docker run --env-file .env -p 4000:4000 saftaz-backend
 ```
 
 The container runs `prisma migrate deploy` before it starts. Set `SKIP_MIGRATIONS=true` to skip that.
+
+The `tools` stage (`docker build --target tools`) contains the full source and dev dependencies. Its default command applies migrations and loads the demo seed; `docker-compose.local.yml` at the repo root uses it.

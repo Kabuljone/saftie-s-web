@@ -99,12 +99,7 @@ export class StreamSyncService implements OnApplicationBootstrap {
     this.streams.invalidate(streamer.id);
     const state = await this.streams.current(streamer.slug);
     if (state.live !== wasLive > 0) {
-      this.realtime.emitStreamStatus({
-        streamerId: streamer.id,
-        live: state.live,
-        platform: state.stream?.platform ?? null,
-        title: state.stream?.title ?? null,
-      });
+      this.realtime.emitStreamStatus(state);
     }
     return result;
   }

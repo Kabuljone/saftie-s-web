@@ -3,6 +3,8 @@ import { OnGatewayConnection, WebSocketGateway, WebSocketServer } from '@nestjs/
 import type { Server, Socket } from 'socket.io';
 import { TokenService } from '../auth/token.service';
 import { ACCESS_COOKIE } from '../auth/auth.constants';
+import type { PublicUser } from '../common/mappers';
+import type { CurrentStreamState } from '../streams/streams.service';
 
 function readCookie(header: string | undefined, name: string): string | null {
   if (!header) return null;
@@ -13,15 +15,41 @@ function readCookie(header: string | undefined, name: string): string | null {
   return null;
 }
 
+/** Allowed browser origins, read at connection time (so values from .env are honoured). */
+function allowedOrigins(): string[] {
+  return (process.env.FRONTEND_URL || 'http://localhost:3000')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+}
+
+export interface PointsUpdatedEvent {
+  balance: number;
+  delta: number;
+  reason: string;
+}
+
+export interface GiveawayDrawnEvent {
+  giveawayId: string;
+  winners: PublicUser[];
+}
+
 /**
- * Socket.IO gateway (namespace `/realtime`).
+ * Socket.IO gateway (namespace `/realtime`, see docs/API_CONTRACT.md "Real-time").
  * Server → client events:
- *   - `stream.status`  { streamerId, live, platform, title }   (broadcast)
- *   - `notification`   Notification                             (to the signed-in user only)
+ *   - `stream.status`   CurrentStream                 (broadcast, when LIVE/OFFLINE changes)
+ *   - `notification`    Notification                  (to the signed-in user only)
+ *   - `points.updated`  { balance, delta, reason }    (to the signed-in user only)
+ *   - `giveaway.drawn`  { giveawayId, winners }       (broadcast)
+ * Signed-in sockets (cookie `saftaz_at` or `auth.token`) join room `user:<id>`.
  */
 @WebSocketGateway({
   namespace: '/realtime',
-  cors: { origin: (process.env.FRONTEND_URL || 'http://localhost:3000').split(','), credentials: true },
+  cors: {
+    origin: (origin: string | undefined, cb: (err: Error | null, allow?: boolean) => void) =>
+      cb(null, !origin || allowedOrigins().includes(origin)),
+    credentials: true,
+  },
 })
 export class RealtimeGateway implements OnGatewayConnection {
   private readonly logger = new Logger(RealtimeGateway.name);
@@ -37,8 +65,16 @@ export class RealtimeGateway implements OnGatewayConnection {
     if (payload) void client.join(`user:${payload.sub}`);
   }
 
-  emitStreamStatus(payload: { streamerId: string; live: boolean; platform: string | null; title: string | null }): void {
-    this.server?.emit('stream.status', payload);
+  emitStreamStatus(state: CurrentStreamState): void {
+    this.server?.emit('stream.status', state);
+  }
+
+  emitPointsUpdated(userId: string, event: PointsUpdatedEvent): void {
+    this.emitToUser(userId, 'points.updated', event);
+  }
+
+  emitGiveawayDrawn(event: GiveawayDrawnEvent): void {
+    this.server?.emit('giveaway.drawn', event);
   }
 
   emitToUser(userId: string, event: string, payload: unknown): void {

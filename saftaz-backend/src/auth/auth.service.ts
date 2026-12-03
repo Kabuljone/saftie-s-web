@@ -67,7 +67,7 @@ export class AuthService {
   private async onboard(user: User): Promise<void> {
     try {
       const streamerId = await this.streamers.resolveId();
-      await this.prisma.$transaction(async (tx) => {
+      await this.points.transaction(async (tx) => {
         await this.points.apply(tx, {
           userId: user.id,
           streamerId,
