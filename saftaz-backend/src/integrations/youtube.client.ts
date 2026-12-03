@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { LiveCheck, ScheduledBroadcast } from './live-status.types';
+import { FeedVideo, parseIsoDuration, parseYouTubeFeed } from './youtube-feed';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 
@@ -79,6 +80,63 @@ export class YouTubeClient {
       },
       scheduled,
     };
+  }
+
+  /** Resolves a handle (`@name`) to a channel id (1 quota unit). Null if no such channel. */
+  async resolveHandle(handle: string): Promise<string | null> {
+    if (!this.enabled) throw new Error('YOUTUBE_API_KEY not set');
+    const h = handle.startsWith('@') ? handle : `@${handle}`;
+    const res = await this.get<{ items?: { id: string }[] }>('channels', { part: 'id', forHandle: h });
+    return res.items?.[0]?.id ?? null;
+  }
+
+  /** Channel statistics (1 quota unit). Subscriber count is null when the channel hides it. */
+  async channelStatistics(
+    channelId: string,
+  ): Promise<{ subscribers: number | null; views: bigint | null; videos: number | null } | null> {
+    if (!this.enabled) return null;
+    const res = await this.get<{
+      items?: { statistics?: { subscriberCount?: string; viewCount?: string; videoCount?: string; hiddenSubscriberCount?: boolean } }[];
+    }>('channels', { part: 'statistics', id: channelId });
+    const st = res.items?.[0]?.statistics;
+    if (!st) return null;
+    const int = (v?: string) => (v !== undefined && /^\d+$/.test(v) ? Number(v) : null);
+    return {
+      subscribers: st.hiddenSubscriberCount ? null : int(st.subscriberCount),
+      views: st.viewCount !== undefined && /^\d+$/.test(st.viewCount) ? BigInt(st.viewCount) : null,
+      videos: int(st.videoCount),
+    };
+  }
+
+  /** Duration and view count for up to 50 videos per call (1 quota unit per call). */
+  async videoDetails(ids: string[]): Promise<Map<string, { durationSec: number | null; viewCount: number | null }>> {
+    const out = new Map<string, { durationSec: number | null; viewCount: number | null }>();
+    if (!this.enabled) return out;
+    for (let i = 0; i < ids.length; i += 50) {
+      const batch = ids.slice(i, i + 50);
+      const res = await this.get<{ items?: { id: string; contentDetails?: { duration?: string }; statistics?: { viewCount?: string } }[] }>(
+        'videos',
+        { part: 'contentDetails,statistics', id: batch.join(','), maxResults: '50' },
+      );
+      for (const v of res.items ?? []) {
+        const views = v.statistics?.viewCount;
+        out.set(v.id, {
+          durationSec: parseIsoDuration(v.contentDetails?.duration),
+          viewCount: views !== undefined && /^\d+$/.test(views) ? Number(views) : null,
+        });
+      }
+    }
+    return out;
+  }
+
+  /** Latest ~15 uploads from the public RSS feed. Needs no API key and costs no quota. */
+  async fetchFeed(channelId: string): Promise<FeedVideo[]> {
+    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`, {
+      signal: AbortSignal.timeout(10_000),
+      headers: { Accept: 'application/atom+xml, application/xml;q=0.9' },
+    });
+    if (!res.ok) throw new Error(`YouTube feed HTTP ${res.status}`);
+    return parseYouTubeFeed(await res.text());
   }
 
   private async getUploadsPlaylist(channelId: string): Promise<string> {

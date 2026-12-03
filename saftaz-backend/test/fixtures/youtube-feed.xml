@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
+ <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UCq893wRYZjtutVgpcAN0EKg"/>
+ <id>yt:channel:q893wRYZjtutVgpcAN0EKg</id>
+ <yt:channelId>q893wRYZjtutVgpcAN0EKg</yt:channelId>
+ <title>Saftaz</title>
+ <link rel="alternate" href="https://www.youtube.com/channel/UCq893wRYZjtutVgpcAN0EKg"/>
+ <author>
+  <name>Saftaz</name>
+  <uri>https://www.youtube.com/channel/UCq893wRYZjtutVgpcAN0EKg</uri>
+ </author>
+ <published>2016-11-25T10:36:16+00:00</published>
+  <entry>
+  <id>yt:video:1MRjex6hY0E</id>
+  <yt:videoId>1MRjex6hY0E</yt:videoId>
+  <yt:channelId>UCq893wRYZjtutVgpcAN0EKg</yt:channelId>
+  <title>ҮНЭГҮЙ ХАЙРЦГУУД ГАРСАН?</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=1MRjex6hY0E"/>
+  <author>
+   <name>Saftaz</name>
+   <uri>https://www.youtube.com/channel/UCq893wRYZjtutVgpcAN0EKg</uri>
+  </author>
+  <published>2026-11-28T07:40:52+00:00</published>
+  <updated>2026-11-30T23:34:41+00:00</updated>
+  <media:group>
+   <media:title>ҮНЭГҮЙ ХАЙРЦГУУД ГАРСАН?</media:title>
+   <media:content url="https://www.youtube.com/v/1MRjex6hY0E?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i2.ytimg.com/vi/1MRjex6hY0E/hqdefault.jpg" width="480" height="360"/>
+   <media:description></media:description>
+   <media:community>
+    <media:starRating count="43" average="5.00" min="1" max="5"/>
+    <media:statistics views="1825"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:xF-O1ilOuEI</id>
+  <yt:videoId>xF-O1ilOuEI</yt:videoId>
+  <yt:channelId>UCq893wRYZjtutVgpcAN0EKg</yt:channelId>
+  <title>BLACK WEEK ЫН ХЯМДРАЛ ЭХЭЛСЭН БАЙНА.</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=xF-O1ilOuEI"/>
+  <author>
+   <name>Saftaz</name>
+   <uri>https://www.youtube.com/channel/UCq893wRYZjtutVgpcAN0EKg</uri>
+  </author>
+  <published>2026-11-28T07:04:02+00:00</published>
+  <updated>2026-11-30T23:36:40+00:00</updated>
+  <media:group>
+   <media:title>BLACK WEEK ЫН ХЯМДРАЛ ЭХЭЛСЭН БАЙНА.</media:title>
+   <media:content url="https://www.youtube.com/v/xF-O1ilOuEI?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/xF-O1ilOuEI/hqdefault.jpg" width="480" height="360"/>
+   <media:description></media:description>
+   <media:community>
+    <media:starRating count="34" average="5.00" min="1" max="5"/>
+    <media:statistics views="1324"/>
+   </media:community>
+  </media:group>
+ </entry>
+ <entry>
+  <id>yt:video:TryzjwswX7c</id>
+  <yt:videoId>TryzjwswX7c</yt:videoId>
+  <yt:channelId>UCq893wRYZjtutVgpcAN0EKg</yt:channelId>
+  <title>👑 LIVE | KAGURA CHAT CHALLENGE DAY2  🔥 | MLBB</title>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=TryzjwswX7c"/>
+  <author>
+   <name>Saftaz</name>
+   <uri>https://www.youtube.com/channel/UCq893wRYZjtutVgpcAN0EKg</uri>
+  </author>
+  <published>2026-11-12T17:16:46+00:00</published>
+  <updated>2026-11-22T02:32:59+00:00</updated>
+  <media:group>
+   <media:title>👑 LIVE | KAGURA CHAT CHALLENGE DAY2  🔥 | MLBB</media:title>
+   <media:content url="https://www.youtube.com/v/TryzjwswX7c?version=3" type="application/x-shockwave-flash" width="640" height="390"/>
+   <media:thumbnail url="https://i1.ytimg.com/vi/TryzjwswX7c/hqdefault.jpg" width="480" height="360"/>
+   <media:description></media:description>
+   <media:community>
+    <media:starRating count="241" average="5.00" min="1" max="5"/>
+    <media:statistics views="22607"/>
+   </media:community>
+  </media:group>
+ </entry>
+</feed>

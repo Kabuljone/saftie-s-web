@@ -1,15 +1,13 @@
-import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { OAuthProvider, Role, User } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsersService } from '../users/users.service';
-import { PointsService } from '../community/points.service';
-import { StreamerContextService } from '../common/streamer-context.service';
 import { AuditService } from '../common/audit.service';
 import { OAuthService } from './oauth.service';
 import { IssuedTokens, TokenService } from './token.service';
 
-export const WELCOME_BONUS_POINTS = 100;
+export { WELCOME_BONUS_POINTS } from '../users/users.service';
 
 interface SessionMeta {
   userAgent?: string | null;
@@ -18,31 +16,36 @@ interface SessionMeta {
 
 @Injectable()
 export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly oauth: OAuthService,
     private readonly users: UsersService,
     private readonly tokens: TokenService,
-    private readonly points: PointsService,
-    private readonly streamers: StreamerContextService,
     private readonly audit: AuditService,
     private readonly config: ConfigService,
   ) {}
 
-  async loginWithOAuth(provider: OAuthProvider, code: string, meta: SessionMeta): Promise<{ user: User; tokens: IssuedTokens }> {
+  /**
+   * Sign in (or sign up) with Google / Discord. A first login creates the account with
+   * onboarded=false; the welcome bonus is granted when the viewer finishes /welcome.
+   */
+  async loginWithOAuth(provider: OAuthProvider, code: string, meta: SessionMeta): Promise<{ user: User; tokens: IssuedTokens; isNew: boolean }> {
     const { tokens: providerTokens, profile } = await this.oauth.exchangeCode(provider, code);
     const { user, isNew } = await this.users.upsertFromOAuth(provider, profile, providerTokens);
-    if (user.isBanned) throw new ForbiddenException('This account has been suspended');
-    if (isNew) await this.onboard(user);
-    await this.audit.log({ actorId: user.id, action: `auth.login.${provider}`, entityType: 'user', entityId: user.id, ip: meta.ip });
-    return { user, tokens: await this.tokens.issue(user.id, user.role, meta) };
+    if (user.isBanned || user.deletedAt) throw new ForbiddenException('This account has been suspended');
+    await this.audit.log({
+      actorId: user.id,
+      action: isNew ? `auth.signup.${provider}` : `auth.login.${provider}`,
+      entityType: 'user',
+      entityId: user.id,
+      ip: meta.ip,
+    });
+    return { user, isNew, tokens: await this.tokens.issue(user.id, user.role, meta) };
   }
 
-  /** Local/dev only: sign in as any e-mail without OAuth (disabled in production). */
+  /** Local/dev only: sign in as any e-mail without OAuth. Never available in production. */
   devLoginEnabled(): boolean {
-    return this.config.get('NODE_ENV') !== 'production' && this.config.get('DEV_LOGIN_ENABLED') === 'true';
+    return this.config.get('NODE_ENV') !== 'production' && process.env.NODE_ENV !== 'production' && this.config.get('DEV_LOGIN_ENABLED') === 'true';
   }
 
   async devLogin(email: string, username: string | undefined, meta: SessionMeta) {
@@ -55,36 +58,15 @@ export class AuthService {
             email: normalized,
             username: await this.users.uniqueUsername(username || normalized.split('@')[0], tx),
             role: this.users.isAdminEmail(normalized) ? Role.ADMIN : Role.VIEWER,
+            // Dev accounts skip the sign-up step.
+            onboarded: true,
+            termsAcceptedAt: new Date(),
           },
         }),
       );
-      await this.onboard(user);
+      await this.users.grantWelcome(user);
     }
+    if (user.isBanned || user.deletedAt) throw new ForbiddenException('This account has been suspended');
     return { user, tokens: await this.tokens.issue(user.id, user.role, meta) };
-  }
-
-  /** New viewers get a welcome notification and starting points (one transaction). */
-  private async onboard(user: User): Promise<void> {
-    try {
-      const streamerId = await this.streamers.resolveId();
-      await this.points.transaction(async (tx) => {
-        await this.points.apply(tx, {
-          userId: user.id,
-          streamerId,
-          amount: WELCOME_BONUS_POINTS,
-          reason: 'Welcome bonus',
-          refType: 'signup',
-        });
-        await tx.notification.create({
-          data: {
-            userId: user.id,
-            title: 'SAFTAZ community-д тавтай морил!',
-            body: `Бүртгүүлсний урамшуулал болгож ${WELCOME_BONUS_POINTS} оноо авлаа.`,
-          },
-        });
-      });
-    } catch (err) {
-      this.logger.warn(`Onboarding skipped for ${user.id}: ${(err as Error).message}`);
-    }
   }
 }

@@ -13,7 +13,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiExcludeEndpoint, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { OAuthProvider } from '@prisma/client';
 import type { CookieOptions, Request, Response } from 'express';
@@ -33,6 +33,7 @@ import {
   REFRESH_TTL_SECONDS,
 } from './auth.constants';
 import { AuthService } from './auth.service';
+import { clearSessionCookies, sessionCookieBase } from './cookies.util';
 import { DevLoginDto, RefreshDto } from './dto/auth.dto';
 import { isOAuthProvider } from './oauth-providers';
 import { OAuthService } from './oauth.service';
@@ -80,9 +81,11 @@ export class AuthController {
     }
 
     try {
-      const { tokens } = await this.auth.loginWithOAuth(provider, code, this.meta(req));
+      const { tokens, user } = await this.auth.loginWithOAuth(provider, code, this.meta(req));
       this.setSessionCookies(res, tokens);
-      res.redirect(this.frontendUrl(redirectPath));
+      // New (or not yet finished) sign-ups pick a username and accept the terms first.
+      const target = user.onboarded ? redirectPath : `/welcome?next=${encodeURIComponent(redirectPath)}`;
+      res.redirect(this.frontendUrl(target));
     } catch {
       res.redirect(this.frontendUrl('/login?error=oauth_failed'));
     }
@@ -125,6 +128,7 @@ export class AuthController {
   @Post('dev-login')
   @HttpCode(200)
   @ResponseMessage('Logged in (development)')
+  @ApiExcludeEndpoint()
   async devLogin(@Body() dto: DevLoginDto, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
     if (!this.auth.devLoginEnabled()) throw new NotFoundException();
     const { user, tokens } = await this.auth.devLogin(dto.email, dto.username, this.meta(req));
@@ -156,14 +160,7 @@ export class AuthController {
   }
 
   private cookieBase(path = '/'): CookieOptions {
-    const domain = this.config.get<string>('COOKIE_DOMAIN') || undefined;
-    return {
-      httpOnly: true,
-      secure: this.config.get('NODE_ENV') === 'production',
-      sameSite: 'lax',
-      path,
-      domain,
-    };
+    return sessionCookieBase(this.config, path);
   }
 
   private setSessionCookies(res: Response, tokens: IssuedTokens): void {
@@ -175,7 +172,6 @@ export class AuthController {
   }
 
   private clearSessionCookies(res: Response): void {
-    res.clearCookie(ACCESS_COOKIE, this.cookieBase('/'));
-    res.clearCookie(REFRESH_COOKIE, this.cookieBase('/api/v1/auth'));
+    clearSessionCookies(res, this.config);
   }
 }

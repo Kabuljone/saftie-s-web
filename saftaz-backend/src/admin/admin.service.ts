@@ -19,13 +19,13 @@ export class AdminService {
   async dashboard() {
     const streamerId = await this.ctx.resolveId();
     const [users, viewers, videos, openGiveaways, points, live, recent] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.user.count({ where: { role: Role.VIEWER } }),
+      this.prisma.user.count({ where: { deletedAt: null } }),
+      this.prisma.user.count({ where: { role: Role.VIEWER, deletedAt: null } }),
       this.prisma.video.count({ where: { streamerId } }),
       this.prisma.giveaway.count({ where: { streamerId, status: GiveawayStatus.OPEN } }),
       this.prisma.point.aggregate({ where: { streamerId }, _sum: { balance: true } }),
       this.prisma.stream.count({ where: { streamerId, status: StreamStatus.LIVE } }),
-      this.prisma.user.findMany({ orderBy: { createdAt: 'desc' }, take: 5 }),
+      this.prisma.user.findMany({ where: { deletedAt: null }, orderBy: { createdAt: 'desc' }, take: 5 }),
     ]);
     return {
       users,
@@ -40,6 +40,7 @@ export class AdminService {
 
   async users(q: AdminUsersQueryDto) {
     const where: Prisma.UserWhereInput = {
+      deletedAt: null,
       ...(q.role ? { role: q.role } : {}),
       ...(q.q
         ? { OR: [{ username: { contains: q.q, mode: 'insensitive' } }, { email: { contains: q.q, mode: 'insensitive' } }] }
@@ -61,7 +62,7 @@ export class AdminService {
   async updateRole(id: string, dto: UpdateRoleDto, actor: AuthUser, ip: string | null) {
     if (id === actor.id) throw new BadRequestException('You cannot change your own role');
     const target = await this.prisma.user.findUnique({ where: { id } });
-    if (!target) throw new NotFoundException('User not found');
+    if (!target || target.deletedAt) throw new NotFoundException('User not found');
     const streamerId = await this.ctx.resolveId();
 
     const updated = await this.prisma.$transaction(async (tx) => {

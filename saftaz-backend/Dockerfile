@@ -12,11 +12,13 @@ COPY package.json package-lock.json ./
 COPY prisma ./prisma
 RUN npm ci
 
-# ---- tools: migrations + seed (used by docker-compose.local.yml) ----
+# ---- tools: migrations + seed ----
+# SEED_MODE=demo (default, local/staging demo data) | prod (real streamer only) | none (migrate only)
 FROM deps AS tools
+ENV SEED_MODE=demo
 COPY tsconfig.json ./
 COPY src ./src
-CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
+CMD ["sh", "-c", "npx prisma migrate deploy && case \"$SEED_MODE\" in prod) npm run seed:prod ;; none) echo 'SEED_MODE=none: migrations only' ;; *) npx prisma db seed ;; esac"]
 
 # ---- build ----
 FROM deps AS build

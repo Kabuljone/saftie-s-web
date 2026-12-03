@@ -31,6 +31,7 @@ enum OAuthProvider {
 
 enum SocialPlatform {
   youtube
+  kick
   twitch
   facebook
   instagram
@@ -40,6 +41,7 @@ enum SocialPlatform {
 
 enum StreamPlatform {
   youtube
+  kick
   twitch
 }
 
@@ -51,6 +53,7 @@ enum StreamStatus {
 
 enum VideoPlatform {
   youtube
+  kick
   twitch
   other
 }
@@ -70,14 +73,20 @@ enum GiveawayStatus {
 }
 
 model User {
-  id        String   @id @default(uuid()) @db.Uuid
-  email     String   @unique @db.VarChar(320)
-  username  String   @unique @db.VarChar(64)
-  avatarUrl String?  @map("avatar_url") @db.VarChar(1024)
-  role      Role     @default(VIEWER)
-  isBanned  Boolean  @default(false) @map("is_banned")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique @db.VarChar(320)
+  username        String    @unique @db.VarChar(64)
+  avatarUrl       String?   @map("avatar_url") @db.VarChar(1024)
+  role            Role      @default(VIEWER)
+  isBanned        Boolean   @default(false) @map("is_banned")
+  /// False until the viewer picks a username and accepts the terms (POST /users/me/onboard).
+  onboarded       Boolean   @default(false)
+  termsAcceptedAt DateTime? @map("terms_accepted_at") @db.Timestamptz(6)
+  /// Set when the account was deleted (DELETE /users/me); the row is anonymised, not removed,
+  /// so point history and giveaway results stay consistent.
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   socialAccounts    SocialAccount[]
   memberships       StreamerMember[]
@@ -96,16 +105,18 @@ model User {
 }
 
 model Streamer {
-  id          String   @id @default(uuid()) @db.Uuid
-  slug        String   @unique @db.VarChar(64)
-  displayName String   @map("display_name") @db.VarChar(128)
-  bio         String   @default("") @db.Text
-  avatarUrl   String?  @map("avatar_url") @db.VarChar(1024)
-  bannerUrl   String?  @map("banner_url") @db.VarChar(1024)
-  youtubeChannelId String? @map("youtube_channel_id") @db.VarChar(64)
-  twitchLogin      String? @map("twitch_login") @db.VarChar(64)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id               String   @id @default(uuid()) @db.Uuid
+  slug             String   @unique @db.VarChar(64)
+  displayName      String   @map("display_name") @db.VarChar(128)
+  bio              String   @default("") @db.Text
+  avatarUrl        String?  @map("avatar_url") @db.VarChar(1024)
+  bannerUrl        String?  @map("banner_url") @db.VarChar(1024)
+  youtubeChannelId String?  @map("youtube_channel_id") @db.VarChar(64)
+  youtubeHandle    String?  @map("youtube_handle") @db.VarChar(64)
+  kickSlug         String?  @map("kick_slug") @db.VarChar(64)
+  twitchLogin      String?  @map("twitch_login") @db.VarChar(64)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   members           StreamerMember[]
   socials           StreamerSocial[]
@@ -119,8 +130,27 @@ model Streamer {
   auditLogs         AuditLog[]
   dailyCheckins     DailyCheckin[]
   watchSessions     WatchSession[]
+  stats             StreamerStat?
 
   @@map("streamers")
+}
+
+/// External channel statistics, refreshed by the scheduler every 30 minutes.
+/// Null = unknown (not configured / hidden by the platform); the UI hides it.
+model StreamerStat {
+  id                 String    @id @default(uuid()) @db.Uuid
+  streamerId         String    @unique @map("streamer_id") @db.Uuid
+  youtubeSubscribers Int?      @map("youtube_subscribers")
+  youtubeViews       BigInt?   @map("youtube_views")
+  youtubeVideos      Int?      @map("youtube_videos")
+  kickFollowers      Int?      @map("kick_followers")
+  syncedAt           DateTime? @map("synced_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
+
+  @@map("streamer_stats")
 }
 
 model StreamerMember {
@@ -178,15 +208,15 @@ model SocialAccount {
 
 /// Rotating session refresh tokens (only SHA-256 hashes are stored).
 model RefreshToken {
-  id         String    @id @default(uuid()) @db.Uuid
-  userId     String    @map("user_id") @db.Uuid
-  tokenHash  String    @unique @map("token_hash") @db.VarChar(128)
-  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
-  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
-  userAgent  String?   @map("user_agent") @db.VarChar(512)
-  ip         String?   @db.VarChar(64)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(128)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  userAgent String?   @map("user_agent") @db.VarChar(512)
+  ip        String?   @db.VarChar(64)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -196,21 +226,21 @@ model RefreshToken {
 }
 
 model Stream {
-  id           String         @id @default(uuid()) @db.Uuid
-  streamerId   String         @map("streamer_id") @db.Uuid
-  platform     StreamPlatform
-  externalId   String?        @map("external_id") @db.VarChar(128)
-  title        String         @db.VarChar(512)
-  status       StreamStatus   @default(OFFLINE)
-  viewerCount  Int            @default(0) @map("viewer_count")
-  thumbnailUrl String?        @map("thumbnail_url") @db.VarChar(1024)
-  gameName     String?        @map("game_name") @db.VarChar(128)
-  startedAt    DateTime?      @map("started_at") @db.Timestamptz(6)
-  endedAt      DateTime?      @map("ended_at") @db.Timestamptz(6)
-  scheduledAt  DateTime?      @map("scheduled_at") @db.Timestamptz(6)
-  lastCheckedAt DateTime?     @map("last_checked_at") @db.Timestamptz(6)
-  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String         @id @default(uuid()) @db.Uuid
+  streamerId    String         @map("streamer_id") @db.Uuid
+  platform      StreamPlatform
+  externalId    String?        @map("external_id") @db.VarChar(128)
+  title         String         @db.VarChar(512)
+  status        StreamStatus   @default(OFFLINE)
+  viewerCount   Int            @default(0) @map("viewer_count")
+  thumbnailUrl  String?        @map("thumbnail_url") @db.VarChar(1024)
+  gameName      String?        @map("game_name") @db.VarChar(128)
+  startedAt     DateTime?      @map("started_at") @db.Timestamptz(6)
+  endedAt       DateTime?      @map("ended_at") @db.Timestamptz(6)
+  scheduledAt   DateTime?      @map("scheduled_at") @db.Timestamptz(6)
+  lastCheckedAt DateTime?      @map("last_checked_at") @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
 
@@ -221,23 +251,28 @@ model Stream {
 }
 
 model Video {
-  id           String        @id @default(uuid()) @db.Uuid
-  streamerId   String        @map("streamer_id") @db.Uuid
-  title        String        @db.VarChar(512)
-  description  String?       @db.Text
-  videoUrl     String        @map("video_url") @db.VarChar(1024)
-  thumbnailUrl String?       @map("thumbnail_url") @db.VarChar(1024)
-  platform     VideoPlatform @default(youtube)
-  category     VideoCategory @default(HIGHLIGHT)
-  durationSec  Int?          @map("duration_sec")
-  viewCount    Int           @default(0) @map("view_count")
-  publishedAt  DateTime      @default(now()) @map("published_at") @db.Timestamptz(6)
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String        @id @default(uuid()) @db.Uuid
+  streamerId    String        @map("streamer_id") @db.Uuid
+  title         String        @db.VarChar(512)
+  description   String?       @db.Text
+  videoUrl      String        @map("video_url") @db.VarChar(1024)
+  thumbnailUrl  String?       @map("thumbnail_url") @db.VarChar(1024)
+  platform      VideoPlatform @default(youtube)
+  category      VideoCategory @default(HIGHLIGHT)
+  durationSec   Int?          @map("duration_sec")
+  viewCount     Int           @default(0) @map("view_count")
+  publishedAt   DateTime      @default(now()) @map("published_at") @db.Timestamptz(6)
+  /// Platform video id for imported videos (YouTube RSS import); null for manually added ones.
+  externalId    String?       @map("external_id") @db.VarChar(64)
+  /// True once an admin edited title/category/description: the importer never overwrites those then.
+  editedByAdmin Boolean       @default(false) @map("edited_by_admin")
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   streamer Streamer @relation(fields: [streamerId], references: [id], onDelete: Cascade)
 
   @@unique([streamerId, videoUrl])
+  @@unique([streamerId, platform, externalId])
   @@index([streamerId, publishedAt])
   @@index([streamerId, category])
   @@map("videos")
@@ -264,6 +299,8 @@ model GameStat {
   winRate    Decimal? @map("win_rate") @db.Decimal(5, 2)
   mainRole   String?  @map("main_role") @db.VarChar(64)
   matches    Int?
+  /// [{ name, matches, winRate }] — most played heroes, edited in the admin panel.
+  topHeroes  Json     @default("[]") @map("top_heroes")
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 

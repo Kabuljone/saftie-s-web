@@ -27,10 +27,20 @@ export class JwtAuthGuard implements CanActivate {
 
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
-      select: { id: true, email: true, username: true, avatarUrl: true, role: true, createdAt: true, isBanned: true },
+      select: {
+        id: true,
+        email: true,
+        username: true,
+        avatarUrl: true,
+        role: true,
+        onboarded: true,
+        createdAt: true,
+        isBanned: true,
+        deletedAt: true,
+      },
     });
-    if (user && !user.isBanned) {
-      const { isBanned: _banned, ...authUser } = user;
+    if (user && !user.isBanned && !user.deletedAt) {
+      const { isBanned: _banned, deletedAt: _deleted, ...authUser } = user;
       req.user = authUser;
     }
     return true;

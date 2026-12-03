@@ -7,6 +7,8 @@ export interface AuthUser {
   username: string;
   avatarUrl: string | null;
   role: Role;
+  /** False until the viewer finished sign-up (username + terms). */
+  onboarded: boolean;
   createdAt: Date;
 }
 

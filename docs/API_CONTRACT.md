@@ -144,3 +144,12 @@ Viewers who are not onboarded can browse and are sent to `/welcome` by the front
 
 Saftaz: YouTube channel id `UCq893wRYZjtutVgpcAN0EKg`, Kick slug `saftaz` (production defaults).
 Videos are imported automatically from the public YouTube RSS feed (`https://www.youtube.com/feeds/videos.xml?channel_id=<id>`, no API key) every 30 min and on boot; `POST /videos/sync` (STREAMER/ADMIN) runs it now → `{ added: number; updated: number }`. Imported videos keep admin edits (title/category); with `YOUTUBE_API_KEY` set, duration and views are filled and Shorts (≤ 60 s) become `CLIP`.
+
+### Implementation notes (phase 3)
+
+- Error responses may carry a machine `code`: `USERNAME_INVALID` (400), `USERNAME_TAKEN` / `USERNAME_RESERVED` / `ALREADY_ONBOARDED` / `LAST_ADMIN` (409), `ONBOARDING_REQUIRED` (403). Reserved prefixes (`saftaz…`, `admin…`, `moderator…`, `deleted…`) are rejected too.
+- `DELETE /users/me` anonymises the account (email/username replaced, `deleted_at` set, sessions revoked) so point history and giveaway results stay consistent.
+- The 100-point welcome bonus is granted once, on `POST /users/me/onboard`.
+- OAuth callback redirects users who are not onboarded to `FRONTEND_URL/welcome?next=<path>`; `/auth/me` returns `onboarded`.
+- `POST /videos/sync` → `{ streamerId, status, fetched, created, updated }`.
+- `kickFollowers` is always `null` (the official Kick API exposes no follower count).

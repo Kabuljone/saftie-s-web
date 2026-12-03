@@ -21,6 +21,7 @@ const daysFromNow = (n: number) => new Date(Date.now() + n * DAY);
 
 const SOCIALS: { platform: SocialPlatform; url: string; handle: string }[] = [
   { platform: 'youtube', url: 'https://www.youtube.com/@saftaz', handle: '@saftaz' },
+  { platform: 'kick', url: 'https://kick.com/saftaz', handle: 'saftaz' },
   { platform: 'twitch', url: 'https://www.twitch.tv/saftaz', handle: 'saftaz' },
   { platform: 'facebook', url: 'https://www.facebook.com/saftaz', handle: 'Saftaz' },
   { platform: 'instagram', url: 'https://www.instagram.com/saftaz', handle: '@saftaz' },
@@ -79,8 +80,8 @@ async function main(): Promise<void> {
 
   const owner = await prisma.user.upsert({
     where: { email: 'admin@saftaz.mn' },
-    update: { role: Role.ADMIN },
-    create: { email: 'admin@saftaz.mn', username: 'saftaz', role: Role.ADMIN },
+    update: { role: Role.ADMIN, onboarded: true },
+    create: { email: 'admin@saftaz.mn', username: 'saftaz', role: Role.ADMIN, onboarded: true, termsAcceptedAt: new Date() },
   });
   await prisma.streamerMember.upsert({
     where: { userId_streamerId: { userId: owner.id, streamerId: streamer.id } },
@@ -90,8 +91,8 @@ async function main(): Promise<void> {
 
   const editor = await prisma.user.upsert({
     where: { email: 'streamer@saftaz.mn' },
-    update: { role: Role.STREAMER },
-    create: { email: 'streamer@saftaz.mn', username: 'saftaz_team', role: Role.STREAMER },
+    update: { role: Role.STREAMER, onboarded: true },
+    create: { email: 'streamer@saftaz.mn', username: 'saftaz_team', role: Role.STREAMER, onboarded: true, termsAcceptedAt: new Date() },
   });
   await prisma.streamerMember.upsert({
     where: { userId_streamerId: { userId: editor.id, streamerId: streamer.id } },
@@ -118,10 +119,16 @@ async function main(): Promise<void> {
     update: {},
     create: { name: 'PUBG Mobile', slug: 'pubg-mobile', coverUrl: 'https://placehold.co/600x800/171722/7654D9/png?text=PUBG+M' },
   });
+  const topHeroes = [
+    { name: 'Ling', matches: 812, winRate: 71.2 },
+    { name: 'Fanny', matches: 644, winRate: 66.8 },
+    { name: 'Lancelot', matches: 402, winRate: 63.5 },
+    { name: 'Hayabusa', matches: 377, winRate: 64.1 },
+  ];
   await prisma.gameStat.upsert({
     where: { streamerId_gameId: { streamerId: streamer.id, gameId: mlbb.id } },
-    update: {},
-    create: { streamerId: streamer.id, gameId: mlbb.id, rank: 'Mythical Glory', winRate: 64.3, mainRole: 'Jungle / Assassin', matches: 4210 },
+    update: { topHeroes },
+    create: { streamerId: streamer.id, gameId: mlbb.id, rank: 'Mythical Glory', winRate: 64.3, mainRole: 'Jungle / Assassin', matches: 4210, topHeroes },
   });
   await prisma.gameStat.upsert({
     where: { streamerId_gameId: { streamerId: streamer.id, gameId: pubgm.id } },
@@ -154,6 +161,7 @@ async function main(): Promise<void> {
   // --- Streams (history + schedule) ----------------------------------------
   const streams = [
     { externalId: 'seed-yt-1', platform: 'youtube' as const, title: 'Mobile Legends Ranked — Mythic push', status: StreamStatus.OFFLINE, startedAt: daysAgo(1), endedAt: new Date(daysAgo(1).getTime() + 4 * 3600_000), viewerCount: 0, gameName: 'Mobile Legends: Bang Bang' },
+    { externalId: 'seed-kick-1', platform: 'kick' as const, title: 'Kick дээр ranked — шөнийн stream', status: StreamStatus.OFFLINE, startedAt: daysAgo(2), endedAt: new Date(daysAgo(2).getTime() + 3.5 * 3600_000), viewerCount: 0, gameName: 'Mobile Legends: Bang Bang' },
     { externalId: 'seed-tw-1', platform: 'twitch' as const, title: 'Viewer-уудтай custom game 🎮', status: StreamStatus.OFFLINE, startedAt: daysAgo(3), endedAt: new Date(daysAgo(3).getTime() + 3 * 3600_000), viewerCount: 0, gameName: 'Mobile Legends: Bang Bang' },
     { externalId: 'seed-yt-2', platform: 'youtube' as const, title: 'Шинэ hero туршиж үзье', status: StreamStatus.OFFLINE, startedAt: daysAgo(5), endedAt: new Date(daysAgo(5).getTime() + 2.5 * 3600_000), viewerCount: 0, gameName: 'Mobile Legends: Bang Bang' },
     { externalId: 'seed-yt-sched-1', platform: 'youtube' as const, title: 'Ranked Push stream #129', status: StreamStatus.SCHEDULED, scheduledAt: new Date(daysFromNow(1).setUTCHours(12, 0, 0, 0)), viewerCount: 0, gameName: 'Mobile Legends: Bang Bang' },
@@ -177,6 +185,8 @@ async function main(): Promise<void> {
         email: `${username.replace(/[^a-z0-9]/gi, '')}@example.mn`,
         username,
         role: Role.VIEWER,
+        onboarded: true,
+        termsAcceptedAt: new Date(),
         avatarUrl: `https://api.dicebear.com/9.x/thumbs/svg?seed=${encodeURIComponent(username)}`,
         createdAt: daysAgo(Math.floor(Math.random() * 25) + 1),
       },

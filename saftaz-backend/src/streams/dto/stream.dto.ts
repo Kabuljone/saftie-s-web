@@ -8,11 +8,11 @@ export class StreamerQueryDto {
 
 export class StreamHistoryQueryDto extends PaginationQueryDto {
   @IsOptional() @IsString() @MaxLength(64) streamer?: string;
-  @IsOptional() @IsIn(['youtube', 'twitch']) platform?: 'youtube' | 'twitch';
+  @IsOptional() @IsIn(['youtube', 'kick', 'twitch']) platform?: 'youtube' | 'kick' | 'twitch';
 }
 
 export class CreateScheduledStreamDto {
-  @IsIn(['youtube', 'twitch']) platform: 'youtube' | 'twitch';
+  @IsIn(['youtube', 'kick', 'twitch']) platform: 'youtube' | 'kick' | 'twitch';
   @IsString() @MaxLength(512) title: string;
   @IsDateString() scheduledAt: string;
   @IsOptional() @IsString() @MaxLength(128) gameName?: string;

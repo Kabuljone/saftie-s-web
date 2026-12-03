@@ -12,6 +12,8 @@ import type {
   Video,
 } from '@prisma/client';
 
+import { parseTopHeroes } from '../streamers/stats.util';
+
 /** Serialisers that turn DB rows into the exact shapes in docs/API_CONTRACT.md. */
 
 const iso = (d: Date | null | undefined): string | null => (d ? d.toISOString() : null);
@@ -24,6 +26,7 @@ export const toUser = (u: User) => ({
   username: u.username,
   avatarUrl: u.avatarUrl,
   role: u.role,
+  onboarded: u.onboarded,
   createdAt: u.createdAt.toISOString(),
 });
 
@@ -39,6 +42,7 @@ export const toStreamer = (s: Streamer & { socials?: StreamerSocial[] }) => ({
   avatarUrl: s.avatarUrl,
   bannerUrl: s.bannerUrl,
   socials: (s.socials ?? []).sort((a, b) => a.sortOrder - b.sortOrder).map(toSocial),
+  channels: { youtubeChannelId: s.youtubeChannelId, youtubeHandle: s.youtubeHandle, kickSlug: s.kickSlug },
 });
 
 export const toStream = (s: Stream) => ({
@@ -80,6 +84,7 @@ export const toGameStat = (s: GameStat & { game: Game }) => ({
   winRate: s.winRate === null ? null : Number(s.winRate),
   mainRole: s.mainRole,
   matches: s.matches,
+  topHeroes: parseTopHeroes(s.topHeroes),
 });
 
 export type GiveawayWithEntries = Giveaway & {

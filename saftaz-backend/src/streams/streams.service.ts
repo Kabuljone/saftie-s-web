@@ -8,25 +8,27 @@ import { StreamDto, toStream } from '../common/mappers';
 import type { AuthUser } from '../common/types';
 import { CreateScheduledStreamDto, StreamHistoryQueryDto } from './dto/stream.dto';
 
+export const LIVE_PLATFORMS = ['youtube', 'kick', 'twitch'] as const;
+export type LivePlatform = (typeof LIVE_PLATFORMS)[number];
+
 export interface CurrentStreamState {
   live: boolean;
   stream: StreamDto | null;
-  platforms: { youtube: StreamDto | null; twitch: StreamDto | null };
+  platforms: Record<LivePlatform, StreamDto | null>;
 }
 
-/** Pick the stream to feature: the live one with most viewers, YouTube on ties. */
-export function buildCurrentState(liveStreams: Stream[], latestByPlatform: Partial<Record<'youtube' | 'twitch', Stream>>): CurrentStreamState {
-  const live = [...liveStreams].sort(
-    (a, b) => b.viewerCount - a.viewerCount || (a.platform === 'youtube' ? -1 : 1),
-  );
-  const pick = (p: 'youtube' | 'twitch') => {
+/** Pick the stream to feature: the live one with most viewers; ties prefer YouTube, then Kick, then Twitch. */
+export function buildCurrentState(liveStreams: Stream[], latestByPlatform: Partial<Record<LivePlatform, Stream>>): CurrentStreamState {
+  const rank = (p: string) => LIVE_PLATFORMS.indexOf(p as LivePlatform);
+  const live = [...liveStreams].sort((a, b) => b.viewerCount - a.viewerCount || rank(a.platform) - rank(b.platform));
+  const pick = (p: LivePlatform) => {
     const s = live.find((x) => x.platform === p) ?? latestByPlatform[p];
     return s ? toStream(s) : null;
   };
   return {
     live: live.length > 0,
     stream: live[0] ? toStream(live[0]) : null,
-    platforms: { youtube: pick('youtube'), twitch: pick('twitch') },
+    platforms: { youtube: pick('youtube'), kick: pick('kick'), twitch: pick('twitch') },
   };
 }
 
@@ -50,12 +52,17 @@ export class StreamsService {
     const hit = this.cache.get(streamer.id);
     if (hit && Date.now() - hit.at < StreamsService.CACHE_TTL_MS) return hit.state;
 
-    const [live, latestYt, latestTw] = await Promise.all([
+    const [live, latestYt, latestKick, latestTw] = await Promise.all([
       this.prisma.stream.findMany({ where: { streamerId: streamer.id, status: StreamStatus.LIVE } }),
       this.latest(streamer.id, 'youtube'),
+      this.latest(streamer.id, 'kick'),
       this.latest(streamer.id, 'twitch'),
     ]);
-    const state = buildCurrentState(live, { youtube: latestYt ?? undefined, twitch: latestTw ?? undefined });
+    const state = buildCurrentState(live, {
+      youtube: latestYt ?? undefined,
+      kick: latestKick ?? undefined,
+      twitch: latestTw ?? undefined,
+    });
     this.cache.set(streamer.id, { state, at: Date.now() });
     return state;
   }
@@ -109,7 +116,7 @@ export class StreamsService {
     return toStream(stream);
   }
 
-  private latest(streamerId: string, platform: 'youtube' | 'twitch') {
+  private latest(streamerId: string, platform: LivePlatform) {
     return this.prisma.stream.findFirst({
       where: { streamerId, platform, status: { not: StreamStatus.SCHEDULED } },
       orderBy: [{ startedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],

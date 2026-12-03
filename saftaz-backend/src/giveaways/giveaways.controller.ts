@@ -5,7 +5,7 @@ import { Role } from '@prisma/client';
 import type { Request } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
-import { Authenticated, Roles } from '../common/decorators/roles.decorator';
+import { RequireOnboarded, Roles } from '../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../common/dto/pagination.dto';
 import type { AuthUser } from '../common/types';
 import { clientIp } from '../common/utils/request.util';
@@ -31,7 +31,7 @@ export class GiveawaysController {
 
   @Post(':id/enter')
   @HttpCode(200)
-  @Authenticated()
+  @RequireOnboarded()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ResponseMessage('You have entered the giveaway')
   enter(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser) {

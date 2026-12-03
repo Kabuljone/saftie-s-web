@@ -7,6 +7,8 @@ interface ErrorBody {
   success: false;
   data: null;
   message: string;
+  /** Machine-readable reason, e.g. ONBOARDING_REQUIRED, USERNAME_TAKEN. */
+  code?: string;
   errors?: unknown[];
 }
 
@@ -35,8 +37,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       const resp = exception.getResponse();
       let message = exception.message;
       let errors: unknown[] | undefined;
+      let code: string | undefined;
       if (typeof resp === 'object' && resp !== null) {
-        const r = resp as { message?: unknown; errors?: unknown[] };
+        const r = resp as { message?: unknown; errors?: unknown[]; code?: unknown };
+        if (typeof r.code === 'string') code = r.code;
         if (Array.isArray(r.message)) {
           message = 'Validation failed';
           errors = r.message;
@@ -47,7 +51,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       } else if (typeof resp === 'string') {
         message = resp;
       }
-      return { status, body: { success: false, data: null, message, ...(errors ? { errors } : {}) } };
+      return { status, body: { success: false, data: null, message, ...(code ? { code } : {}), ...(errors ? { errors } : {}) } };
     }
 
     if (exception instanceof Prisma.PrismaClientKnownRequestError) {

@@ -1,5 +1,7 @@
-import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import { StreamerQueryDto } from '../streams/dto/stream.dto';
 import { Role } from '@prisma/client';
 import type { Request } from 'express';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -8,12 +10,16 @@ import { Roles } from '../common/decorators/roles.decorator';
 import type { AuthUser } from '../common/types';
 import { clientIp } from '../common/utils/request.util';
 import { CreateVideoDto, UpdateVideoDto, VideoQueryDto } from './dto/video.dto';
+import { VideoImportService } from './video-import.service';
 import { VideosService } from './videos.service';
 
 @ApiTags('videos')
 @Controller('videos')
 export class VideosController {
-  constructor(private readonly videos: VideosService) {}
+  constructor(
+    private readonly videos: VideosService,
+    private readonly importer: VideoImportService,
+  ) {}
 
   @Get()
   @ResponseMessage('Videos retrieved')
@@ -32,6 +38,22 @@ export class VideosController {
   @ResponseMessage('Video created')
   create(@Body() dto: CreateVideoDto, @CurrentUser() user: AuthUser, @Req() req: Request) {
     return this.videos.create(dto, user, clientIp(req));
+  }
+
+  @Post('sync')
+  @HttpCode(200)
+  @Roles(Role.STREAMER, Role.ADMIN)
+  @Throttle({ default: { limit: 6, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Import latest YouTube uploads now',
+    description:
+      'Reads the channel RSS feed (no quota). New videos are added (Shorts as CLIP, others as VOD); ' +
+      'existing ones get fresh view counts. Admin-edited videos keep their title/category/description/thumbnail. ' +
+      'Returns { streamerId, status, fetched, created, updated }.',
+  })
+  @ResponseMessage('Videos synced')
+  sync(@Query() q: StreamerQueryDto, @CurrentUser() user: AuthUser, @Req() req: Request) {
+    return this.videos.sync(q.streamer, user, clientIp(req), this.importer);
   }
 
   @Patch(':id')

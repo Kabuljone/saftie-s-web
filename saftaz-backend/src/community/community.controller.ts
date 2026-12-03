@@ -8,7 +8,7 @@ import type { Request } from 'express';
 import { AuditService } from '../common/audit.service';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { ResponseMessage } from '../common/decorators/response-message.decorator';
-import { Authenticated, Roles } from '../common/decorators/roles.decorator';
+import { Authenticated, RequireOnboarded, Roles } from '../common/decorators/roles.decorator';
 import { PaginationQueryDto } from '../common/dto/pagination.dto';
 import { StreamerContextService } from '../common/streamer-context.service';
 import type { AuthUser } from '../common/types';
@@ -77,7 +77,7 @@ export class CommunityController {
 
   @Post('checkin')
   @HttpCode(200)
-  @Authenticated()
+  @RequireOnboarded()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiBearerAuth()
   @ApiCookieAuth('saftaz_at')
@@ -85,6 +85,7 @@ export class CommunityController {
     summary: 'Daily check-in',
     description: 'Once per Ulaanbaatar calendar day. Reward 50, +10 per consecutive day, max 100. Returns { awarded, balance, streak }.',
   })
+  @ApiResponse({ status: 403, description: 'ONBOARDING_REQUIRED: sign-up not finished' })
   @ApiResponse({ status: 409, description: 'Already checked in today' })
   @ResponseMessage('Checked in')
   async checkin(@CurrentUser() user: AuthUser, @Query() q: StreamerQueryDto) {
@@ -93,7 +94,7 @@ export class CommunityController {
 
   @Post('watch/heartbeat')
   @HttpCode(200)
-  @Authenticated()
+  @RequireOnboarded()
   @Throttle({ default: { limit: 6, ttl: 60_000 } })
   @ApiBearerAuth()
   @ApiCookieAuth('saftaz_at')

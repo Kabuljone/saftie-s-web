@@ -4,7 +4,7 @@ import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUrl, MaxLength, Min 
 import { PaginationQueryDto } from '../../common/dto/pagination.dto';
 
 export const VIDEO_CATEGORIES = ['HIGHLIGHT', 'VOD', 'CLIP', 'GUIDE'] as const;
-export const VIDEO_PLATFORMS = ['youtube', 'twitch', 'other'] as const;
+export const VIDEO_PLATFORMS = ['youtube', 'kick', 'twitch', 'other'] as const;
 
 export class VideoQueryDto extends PaginationQueryDto {
   @IsOptional() @IsIn(VIDEO_CATEGORIES) category?: (typeof VIDEO_CATEGORIES)[number];
