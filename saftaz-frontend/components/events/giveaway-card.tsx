@@ -7,6 +7,8 @@ import { Avatar } from "@/components/shared/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
+import { usePoints } from "@/hooks/use-points";
+import { demoSpend } from "@/lib/demo-points";
 import { cn, formatDateTime, formatNumber, gradientFor } from "@/lib/utils";
 import { ApiError } from "@/services/api";
 import { enterGiveaway } from "@/services/client";
@@ -21,6 +23,7 @@ const statusLabel: Record<Giveaway["status"], { text: string; variant: "accent" 
 
 export function GiveawayCard({ giveaway, className }: { giveaway: Giveaway; className?: string }) {
   const { user, demo } = useAuth();
+  const { setBalance, reload } = usePoints();
   const [entered, setEntered] = useState(!!giveaway.hasEntered);
   const [count, setCount] = useState(giveaway.entryCount);
   const [pending, setPending] = useState(false);
@@ -31,7 +34,12 @@ export function GiveawayCard({ giveaway, className }: { giveaway: Giveaway; clas
     setPending(true);
     setError(null);
     try {
-      if (!demo) await enterGiveaway(giveaway.id);
+      if (demo) {
+        if (giveaway.costPoints > 0) setBalance(demoSpend(giveaway.costPoints, `Giveaway entry: ${giveaway.title}`));
+      } else {
+        await enterGiveaway(giveaway.id);
+        void reload();
+      }
       setEntered(true);
       setCount((c) => c + 1);
     } catch (e) {

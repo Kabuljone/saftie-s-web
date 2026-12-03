@@ -12,6 +12,7 @@ import { categoryLabels, compactNumber, formatShortDate } from "@/lib/utils";
 import { createVideo, deleteVideo, fetchVideos, updateVideo, type VideoInput } from "@/services/client";
 import type { Video, VideoCategory } from "@/types";
 import { ErrorNote, Panel, Td, Th } from "./common";
+import { ImageUpload } from "./image-upload";
 
 const empty: VideoInput = { title: "", videoUrl: "", category: "HIGHLIGHT", description: "", thumbnailUrl: "" };
 
@@ -124,11 +125,8 @@ export function VideosTab() {
                 ))}
               </Select>
             </div>
-            <div>
-              <Label htmlFor="v-thumb">Thumbnail URL</Label>
-              <Input id="v-thumb" type="url" value={form.thumbnailUrl ?? ""} onChange={(e) => setForm({ ...form, thumbnailUrl: e.target.value })} />
-            </div>
           </div>
+          <ImageUpload label="Thumbnail" folder="thumbnails" value={form.thumbnailUrl ?? ""} onChange={(url) => setForm((f) => ({ ...f, thumbnailUrl: url }))} />
           <div>
             <Label htmlFor="v-desc">Тайлбар</Label>
             <Textarea id="v-desc" value={form.description ?? ""} onChange={(e) => setForm({ ...form, description: e.target.value })} />

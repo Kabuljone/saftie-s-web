@@ -1,4 +1,4 @@
-import { siteConfig } from "@/lib/config";
+import { serverApiUrl, siteConfig } from "@/lib/config";
 import type { ApiEnvelope, PageMeta, Paginated } from "@/types";
 
 /** HTTP error returned by the SAFTAZ API (the server answered). */
@@ -30,8 +30,10 @@ export interface RequestOptions extends Omit<RequestInit, "body"> {
   timeoutMs?: number;
 }
 
-export function buildUrl(path: string, query?: Query) {
-  const url = new URL(`${siteConfig.apiUrl}${path.startsWith("/") ? path : `/${path}`}`);
+/** Build an API URL. `publicUrl` forces the browser-facing base (e.g. OAuth redirects). */
+export function buildUrl(path: string, query?: Query, publicUrl = false) {
+  const base = publicUrl ? siteConfig.apiUrl : serverApiUrl();
+  const url = new URL(`${base}${path.startsWith("/") ? path : `/${path}`}`);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
       if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
@@ -68,7 +70,9 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
   }
 
   if (!res.ok || !json || json.success === false) {
-    if (res.status >= 502 && res.status <= 504) throw new ApiUnavailableError(res.status);
+    // A gateway error without our JSON envelope means the API itself is down;
+    // a 502–504 that carries the envelope is a real answer from the API (e.g. 503 "R2 not configured").
+    if (res.status >= 502 && res.status <= 504 && !json) throw new ApiUnavailableError(res.status);
     throw new ApiError(json?.message ?? res.statusText ?? "Алдаа гарлаа", res.status, json?.errors);
   }
   return json;
@@ -92,4 +96,4 @@ export function paginate<T>(all: T[], page: number, limit: number): Paginated<T>
   return { items: all.slice((p - 1) * limit, p * limit), meta: { page: p, limit, total, totalPages } };
 }
 
-export const authUrl = (provider: "google" | "discord") => buildUrl(`/auth/${provider}`);
+export const authUrl = (provider: "google" | "discord") => buildUrl(`/auth/${provider}`, undefined, true);

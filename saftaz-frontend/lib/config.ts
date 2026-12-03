@@ -8,6 +8,8 @@ export const siteConfig = {
   twitchChannel: process.env.NEXT_PUBLIC_TWITCH_CHANNEL ?? "saftaz",
   /** Allow the client-only demo login when the API is unreachable. */
   enableDemo: process.env.NEXT_PUBLIC_ENABLE_DEMO !== "false",
+  /** Local-only "Локал туршилт" login buttons (backend POST /auth/dev-login). */
+  devLogin: process.env.NEXT_PUBLIC_DEV_LOGIN === "true",
   description:
     "SAFTAZ — Mobile Legends стример. LIVE дамжуулалт, highlight видео, MLBB counter tool, community leaderboard болон giveaway нэг дор.",
 };
@@ -21,3 +23,22 @@ export const mainNav = [
   { href: "/events", label: "Giveaway & Эвент" },
   { href: "/about", label: "Тухай" },
 ] as const;
+
+/**
+ * API base URL for server-side fetches (SSR, cached reads). Inside Docker the
+ * frontend reaches the backend by its service name, so API_INTERNAL_URL is read
+ * at runtime; the browser always uses NEXT_PUBLIC_API_URL.
+ */
+export function serverApiUrl() {
+  const internal = typeof window === "undefined" ? process.env.API_INTERNAL_URL : undefined;
+  return (internal || siteConfig.apiUrl).replace(/\/$/, "");
+}
+
+/** Origin of the public API (for Socket.IO), e.g. http://localhost:4000 */
+export function apiOrigin() {
+  try {
+    return new URL(siteConfig.apiUrl).origin;
+  } catch {
+    return "";
+  }
+}

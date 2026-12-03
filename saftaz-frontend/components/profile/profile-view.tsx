@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, CheckCheck, Gift, LayoutDashboard, LogOut } from "lucide-react";
+import { CheckinCard } from "@/components/community/checkin-card";
 import { MyPoints } from "@/components/community/my-points";
 import { Avatar } from "@/components/shared/avatar";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -10,6 +11,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAsync } from "@/hooks/use-async";
 import { useAuth } from "@/hooks/use-auth";
+import { useRealtime } from "@/hooks/use-realtime";
 import { cn, formatDate } from "@/lib/utils";
 import { fetchGiveaways, fetchNotifications, markNotificationRead } from "@/services/client";
 
@@ -17,6 +19,7 @@ const roleLabel = { VIEWER: "Viewer", STREAMER: "Streamer", ADMIN: "Admin" } as 
 
 export function ProfileView() {
   const { user, demo, logout, hasRole } = useAuth();
+  const rt = useRealtime();
   const notifications = useAsync(() => fetchNotifications(demo), [user?.id, demo], !!user);
   const giveaways = useAsync(() => fetchGiveaways(demo), [user?.id, demo], !!user);
   if (!user) return null;
@@ -25,6 +28,7 @@ export function ProfileView() {
 
   async function markRead(id: string) {
     notifications.setData((list) => list?.map((n) => (n.id === id ? { ...n, isRead: true } : n)) ?? null);
+    rt?.setUnread((c) => c - 1);
     if (!demo) await markNotificationRead(id).catch(() => undefined);
   }
 
@@ -61,9 +65,12 @@ export function ProfileView() {
       </Card>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[22rem_1fr]">
-        <MyPoints />
         <div className="space-y-6">
-          <Card>
+          <CheckinCard />
+          <MyPoints />
+        </div>
+        <div className="space-y-6">
+          <Card id="notifications" className="scroll-mt-24">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <p className="flex items-center gap-2 font-semibold"><Bell className="size-4 text-accent" /> Мэдэгдэл</p>
             </div>
@@ -78,7 +85,7 @@ export function ProfileView() {
                       <p className="mt-1 text-xs text-muted"><TimeAgo iso={n.createdAt} /></p>
                     </div>
                     {!n.isRead && (
-                      <button onClick={() => void markRead(n.id)} className="rounded-lg p-1.5 text-muted hover:bg-white/5 hover:text-fg" aria-label="Уншсан болгох">
+                      <button onClick={() => void markRead(n.id)} className="-my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-white/5 hover:text-fg" aria-label="Уншсан болгох">
                         <CheckCheck className="size-4" />
                       </button>
                     )}

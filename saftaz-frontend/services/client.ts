@@ -1,10 +1,17 @@
 "use client";
 
+import * as demoPoints from "@/lib/demo-points";
 import * as mock from "@/lib/mock-data";
 import type {
   AdminDashboard,
   AppNotification,
   AuditLog,
+  CheckinResult,
+  CheckinStatus,
+  CurrentStream,
+  HeartbeatResult,
+  PresignResult,
+  UploadFolder,
   Giveaway,
   LeaderboardEntry,
   Paginated,
@@ -15,7 +22,8 @@ import type {
   Video,
   VideoCategory,
 } from "@/types";
-import { ApiUnavailableError, apiGet, apiGetPage, apiRequest, paginate } from "./api";
+import { siteConfig } from "@/lib/config";
+import { ApiError, ApiUnavailableError, apiGet, apiGetPage, apiRequest, paginate } from "./api";
 
 /*
  * Browser-side API calls (authenticated with httpOnly cookies via credentials: 'include').
@@ -35,6 +43,12 @@ async function orDemo<T>(demo: boolean, load: () => Promise<T>, fallback: () => 
 export const fetchMe = () => apiGet<User>("/auth/me");
 export const logout = () => apiRequest<null>("/auth/logout", { method: "POST" });
 export const refreshSession = () => apiRequest<null>("/auth/refresh", { method: "POST" });
+/** Local development login (backend: NODE_ENV != production && DEV_LOGIN_ENABLED=true). */
+export const devLogin = (email: string, username: string) =>
+  apiRequest<{ user: User }>("/auth/dev-login", { method: "POST", body: { email, username } });
+
+// ---- LIVE status (fallback polling when the socket is down) ----
+export const fetchCurrentStream = () => apiGet<CurrentStream>("/streams/current", { streamer: siteConfig.streamerSlug });
 
 // ---- Public lists (client-side filtering / paging) ----
 export function fetchVideos(
@@ -65,7 +79,24 @@ export function fetchLeaderboard(page: number, limit: number, demo = true): Prom
 
 // ---- Viewer ----
 export const fetchPoints = (demo: boolean) =>
-  orDemo<PointsSummary>(demo, () => apiGet("/community/points"), () => mock.mockPoints(Date.now()));
+  demo ? Promise.resolve(demoPoints.demoPointsSummary()) : apiGet<PointsSummary>("/community/points");
+
+// ---- Earning points ----
+export const fetchCheckin = (demo: boolean) =>
+  demo ? Promise.resolve(demoPoints.demoCheckinStatus()) : apiGet<CheckinStatus>("/community/checkin");
+
+/** POST /community/checkin. In demo mode a repeat check-in throws the same 409 the API would. */
+export async function postCheckin(demo: boolean): Promise<CheckinResult> {
+  if (!demo) return (await apiRequest<CheckinResult>("/community/checkin", { method: "POST" })).data;
+  const r = demoPoints.demoCheckin();
+  if (!r) throw new ApiError("Өнөөдөр check-in хийсэн байна", 409);
+  return r;
+}
+
+export const sendHeartbeat = async (streamId: string, demo: boolean): Promise<HeartbeatResult> =>
+  demo
+    ? demoPoints.demoHeartbeat()
+    : (await apiRequest<HeartbeatResult>("/community/watch/heartbeat", { method: "POST", body: { streamId } })).data;
 
 export const fetchNotifications = (demo: boolean) =>
   orDemo<AppNotification[]>(
@@ -85,6 +116,25 @@ export const fetchGiveaways = (demo: boolean) =>
   );
 
 export const enterGiveaway = (id: string) => apiRequest<{ entryId: string }>(`/giveaways/${id}/enter`, { method: "POST" });
+
+// ---- Uploads (R2 presigned PUT) ----
+export const presignUpload = (body: { filename: string; contentType: string; size: number; folder: UploadFolder }) =>
+  apiRequest<PresignResult>("/uploads/presign", { method: "POST", body }).then((r) => r.data);
+
+/** PUT a file to a presigned URL with progress (fetch has no upload progress, so XHR). */
+export function putToPresignedUrl(url: string, file: File, onProgress?: (pct: number) => void) {
+  return new Promise<void>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", file.type);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`Upload амжилтгүй (${xhr.status})`)));
+    xhr.onerror = () => reject(new Error("Upload хийх үед холболт тасарлаа"));
+    xhr.send(file);
+  });
+}
 
 // ---- Admin / Streamer ----
 export const fetchAdminDashboard = (demo: boolean) =>

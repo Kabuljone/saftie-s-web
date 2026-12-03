@@ -1,6 +1,6 @@
 import { Play, Users } from "lucide-react";
 import { LivePlayer } from "@/components/live/live-player";
-import { LiveBadge } from "@/components/shared/live-badge";
+import { LiveStatusBadge } from "@/components/live/live-status";
 import { ButtonLink } from "@/components/ui/button";
 import { mockStreamerStats } from "@/lib/mock-data";
 import { compactNumber } from "@/lib/utils";
@@ -22,7 +22,7 @@ export function Hero({ streamer, current }: { streamer: Streamer; current: Curre
       <div className="container-x relative grid grid-cols-1 items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:py-24">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <LiveBadge live={current.live} viewers={current.live ? current.stream?.viewerCount : undefined} />
+            <LiveStatusBadge initial={current} withViewers />
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">MLBB · Mythic Glory</span>
           </div>
           <h1 className="mt-6 font-display text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-6xl xl:text-7xl">

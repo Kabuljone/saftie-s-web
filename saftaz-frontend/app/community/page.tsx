@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Coins, Eye, Gift, Swords } from "lucide-react";
+import { CheckinCard } from "@/components/community/checkin-card";
 import { LeaderboardTable } from "@/components/community/leaderboard-table";
 import { MyPoints } from "@/components/community/my-points";
 import { PageHeader } from "@/components/shared/section-heading";
@@ -12,9 +13,9 @@ export const metadata: Metadata = {
 };
 
 const ways = [
-  { icon: Eye, title: "LIVE үзэх", text: "Нэвтэрсэн үедээ стрийм үзэх бүрд оноо." },
+  { icon: Eye, title: "LIVE үзэх", text: "Нэвтэрсэн үедээ стрийм үзэх минут бүрд +1 оноо, өдөрт 240 хүртэл." },
   { icon: Swords, title: "Эвент, тэмцээн", text: "Custom match, Community Cup-д оролцох." },
-  { icon: Coins, title: "Өдрийн check-in", text: "Өдөр бүр сайтад нэвтэрч урамшуулал ав." },
+  { icon: Coins, title: "Өдрийн check-in", text: "Өдөр бүр 50 оноо, дараалан орох өдөр бүрд +10 (100 хүртэл)." },
   { icon: Gift, title: "Giveaway", text: "Цуглуулсан оноогоо giveaway-д зарцуул." },
 ];
 
@@ -26,6 +27,7 @@ export default async function CommunityPage() {
       <section className="container-x grid grid-cols-1 gap-6 py-10 sm:py-14 lg:grid-cols-[1fr_22rem]">
         <LeaderboardTable initial={initial} />
         <div className="space-y-6">
+          <CheckinCard />
           <MyPoints />
           <div className="rounded-[var(--radius-card)] border border-border bg-surface p-5">
             <p className="font-semibold">Оноо хэрхэн цуглуулах вэ?</p>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { ImageUpload } from "./image-upload";
 import { useAsync } from "@/hooks/use-async";
 import { useAuth } from "@/hooks/use-auth";
 import { formatDateTime } from "@/lib/utils";
@@ -12,7 +13,7 @@ import { createEvent, deleteEvent, fetchAdminEvents, updateEvent, type EventInpu
 import type { SaftazEvent } from "@/types";
 import { ErrorNote, Panel, Td, Th, fromLocalInput, toLocalInput } from "./common";
 
-const empty: EventInput = { title: "", startAt: "", endAt: null, description: "", location: "" };
+const empty: EventInput = { title: "", startAt: "", endAt: null, description: "", location: "", imageUrl: "" };
 
 export function EventsTab() {
   const { demo } = useAuth();
@@ -24,14 +25,14 @@ export function EventsTab() {
 
   function open(ev: SaftazEvent | "new") {
     setEditing(ev);
-    setForm(ev === "new" ? empty : { title: ev.title, startAt: ev.startAt, endAt: ev.endAt, description: ev.description ?? "", location: ev.location ?? "" });
+    setForm(ev === "new" ? empty : { title: ev.title, startAt: ev.startAt, endAt: ev.endAt, description: ev.description ?? "", location: ev.location ?? "", imageUrl: ev.imageUrl ?? "" });
   }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     setActionError(null);
-    const body: EventInput = { ...form, description: form.description || null, location: form.location || null };
+    const body: EventInput = { ...form, description: form.description || null, location: form.location || null, imageUrl: form.imageUrl || null };
     try {
       if (demo) {
         setData((list) => {
@@ -117,6 +118,9 @@ export function EventsTab() {
           <div>
             <Label htmlFor="e-loc">Байршил</Label>
             <Input id="e-loc" value={form.location ?? ""} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Online · Discord" />
+          </div>
+          <div>
+            <ImageUpload label="Зураг" folder="events" value={form.imageUrl ?? ""} onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))} />
           </div>
           <div>
             <Label htmlFor="e-desc">Тайлбар</Label>

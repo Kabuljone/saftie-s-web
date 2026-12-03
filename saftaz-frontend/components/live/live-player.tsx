@@ -6,6 +6,7 @@ import { LiveBadge } from "@/components/shared/live-badge";
 import { SocialIcon } from "@/components/shared/social-icon";
 import { Thumbnail } from "@/components/shared/thumbnail";
 import { useHostname } from "@/components/video/video-player-modal";
+import { useCurrentStream } from "@/hooks/use-realtime";
 import { siteConfig } from "@/lib/config";
 import { cn, formatNumber } from "@/lib/utils";
 import type { CurrentStream, StreamPlatform } from "@/types";
@@ -24,7 +25,8 @@ function embedSrc(platform: StreamPlatform, current: CurrentStream, host: string
  * Click-to-load LIVE player (facade): no third-party iframe is loaded until the
  * viewer presses play — keeps Lighthouse performance high on the homepage.
  */
-export function LivePlayer({ current, className, compact = false }: { current: CurrentStream; className?: string; compact?: boolean }) {
+export function LivePlayer({ current: initial, className, compact = false }: { current: CurrentStream; className?: string; compact?: boolean }) {
+  const current = useCurrentStream(initial);
   const available = (["youtube", "twitch"] as const).filter((p) => current.platforms[p]);
   const [platform, setPlatform] = useState<StreamPlatform>(current.stream?.platform ?? available[0] ?? "youtube");
   const [playing, setPlaying] = useState(false);

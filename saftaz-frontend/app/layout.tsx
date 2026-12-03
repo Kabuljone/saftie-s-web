@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Unbounded } from "next/font/google";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ToastProvider } from "@/components/ui/toast";
 import { AuthProvider } from "@/hooks/use-auth";
+import { PointsProvider } from "@/hooks/use-points";
+import { RealtimeProvider } from "@/hooks/use-realtime";
 import { siteConfig } from "@/lib/config";
 import { getCurrentStream, getStreamer } from "@/services/public";
 import "./globals.css";
@@ -39,6 +42,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="mn" className={`${geist.variable} ${unbounded.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <AuthProvider>
+          <ToastProvider>
+          <PointsProvider>
+          <RealtimeProvider initial={current}>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2">
             Агуулга руу шилжих
           </a>
@@ -47,6 +53,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <SiteFooter socials={streamer.socials} />
+          </RealtimeProvider>
+          </PointsProvider>
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>

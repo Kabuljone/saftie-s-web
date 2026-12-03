@@ -1,14 +1,15 @@
 "use client";
 
-import { FlaskConical, ShieldCheck } from "lucide-react";
+import { FlaskConical, Loader2, ShieldCheck, Terminal } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/shared/logo";
 import { SocialIcon } from "@/components/shared/social-icon";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { siteConfig } from "@/lib/config";
-import { authUrl } from "@/services/api";
+import { ApiError, ApiUnavailableError, authUrl } from "@/services/api";
+import { devLogin } from "@/services/client";
 
 function GoogleIcon() {
   return (
@@ -26,6 +27,55 @@ const errors: Record<string, string> = {
   access_denied: "Та зөвшөөрөл өгөөгүй тул нэвтрэх боломжгүй.",
   banned: "Таны бүртгэл түр хаагдсан байна.",
 };
+
+const devAccounts = [
+  { key: "admin", label: "Admin-аар нэвтрэх", email: "admin@saftaz.mn", username: "SaftazAdmin" },
+  { key: "viewer", label: "Viewer-ээр нэвтрэх", email: "viewer@saftaz.mn", username: "DemoViewer" },
+] as const;
+
+/** Local development only (NEXT_PUBLIC_DEV_LOGIN=true): log in without Google/Discord. */
+function DevLoginBox() {
+  const { refresh } = useAuth();
+  const router = useRouter();
+  const [pending, setPending] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function login(acc: (typeof devAccounts)[number]) {
+    setPending(acc.key);
+    setError(null);
+    try {
+      await devLogin(acc.email, acc.username);
+      await refresh();
+      router.push("/profile");
+    } catch (e) {
+      setError(
+        e instanceof ApiUnavailableError
+          ? "Backend API ажиллахгүй байна."
+          : e instanceof ApiError && e.status === 404
+            ? "Backend дээр DEV_LOGIN_ENABLED=true биш байна."
+            : e instanceof Error
+              ? e.message
+              : "Нэвтэрч чадсангүй.",
+      );
+      setPending(null);
+    }
+  }
+
+  return (
+    <div className="mt-6 rounded-[var(--radius-control)] border border-dashed border-primary/50 bg-primary/5 p-4">
+      <p className="flex items-center gap-2 text-sm font-semibold"><Terminal className="size-4 text-primary" /> Локал туршилт</p>
+      <p className="mt-1 text-xs text-muted">Зөвхөн локал орчинд: Google / Discord-гүйгээр туршилтын хэрэглэгчээр нэвтэрнэ.</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {devAccounts.map((acc) => (
+          <Button key={acc.key} variant={acc.key === "admin" ? "primary" : "secondary"} onClick={() => void login(acc)} disabled={!!pending}>
+            {pending === acc.key && <Loader2 className="animate-spin" />} {acc.label}
+          </Button>
+        ))}
+      </div>
+      {error && <p className="mt-2 text-xs text-live" role="alert">{error}</p>}
+    </div>
+  );
+}
 
 export function LoginPanel() {
   const { user, apiDown, startDemo, loading } = useAuth();
@@ -59,6 +109,8 @@ export function LoginPanel() {
           <SocialIcon platform="discord" /> Discord-оор нэвтрэх
         </a>
       </div>
+
+      {siteConfig.devLogin && <DevLoginBox />}
 
       {!loading && apiDown && siteConfig.enableDemo && (
         <div className="mt-6 rounded-[var(--radius-control)] border border-dashed border-warning/40 bg-warning/5 p-4">

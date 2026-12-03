@@ -12,9 +12,10 @@ import { mockLeaderboard } from "@/lib/mock-data";
 import { formatNumber, formatShortDate } from "@/lib/utils";
 import { createGiveaway, drawGiveaway, fetchGiveaways, updateGiveaway, type GiveawayInput } from "@/services/client";
 import type { Giveaway, GiveawayStatus } from "@/types";
+import { ImageUpload } from "./image-upload";
 import { ErrorNote, Panel, Td, Th, fromLocalInput, toLocalInput } from "./common";
 
-const empty: GiveawayInput = { title: "", prize: "", winnerCount: 1, costPoints: 0, description: "", status: "DRAFT", startsAt: null, endsAt: null };
+const empty: GiveawayInput = { title: "", prize: "", winnerCount: 1, costPoints: 0, description: "", imageUrl: "", status: "DRAFT", startsAt: null, endsAt: null };
 const statuses: GiveawayStatus[] = ["DRAFT", "OPEN", "CLOSED", "DRAWN"];
 
 export function GiveawaysTab() {
@@ -30,7 +31,7 @@ export function GiveawaysTab() {
     setForm(
       g === "new"
         ? empty
-        : { title: g.title, prize: g.prize, winnerCount: g.winnerCount, costPoints: g.costPoints, description: g.description ?? "", status: g.status, startsAt: g.startsAt, endsAt: g.endsAt },
+        : { title: g.title, prize: g.prize, winnerCount: g.winnerCount, costPoints: g.costPoints, description: g.description ?? "", imageUrl: g.imageUrl ?? "", status: g.status, startsAt: g.startsAt, endsAt: g.endsAt },
     );
   }
 
@@ -49,10 +50,10 @@ export function GiveawaysTab() {
           return list.map((x) => (editing && x.id === editing.id ? { ...x, ...form } : x));
         });
       } else if (editing === "new") {
-        await createGiveaway(form);
+        await createGiveaway({ ...form, imageUrl: form.imageUrl || null });
         await reload();
       } else if (editing) {
-        await updateGiveaway(editing.id, form);
+        await updateGiveaway(editing.id, { ...form, imageUrl: form.imageUrl || null });
         await reload();
       }
       setEditing(null);
@@ -166,6 +167,9 @@ export function GiveawaysTab() {
               <Label htmlFor="g-end">Дуусах</Label>
               <Input id="g-end" type="datetime-local" value={toLocalInput(form.endsAt)} onChange={(e) => setForm({ ...form, endsAt: fromLocalInput(e.target.value) })} />
             </div>
+          </div>
+          <div>
+            <ImageUpload label="Зураг" folder="giveaways" value={form.imageUrl ?? ""} onChange={(url) => setForm((f) => ({ ...f, imageUrl: url }))} />
           </div>
           <div>
             <Label htmlFor="g-desc">Тайлбар</Label>

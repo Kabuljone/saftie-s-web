@@ -190,3 +190,47 @@ export interface Paginated<T> {
   items: T[];
   meta: PageMeta;
 }
+
+// ---- Phase 2: earning points, uploads, realtime ----
+
+export interface CheckinStatus {
+  checkedInToday: boolean;
+  streak: number;
+  /** What today's check-in gives (or gave). */
+  reward: number;
+  /** Next Ulaanbaatar midnight (ISO). */
+  nextAt: string;
+}
+
+export interface CheckinResult {
+  awarded: number;
+  balance: number;
+  streak: number;
+}
+
+export interface HeartbeatResult {
+  awarded: number;
+  balance: number;
+  todayTotal: number;
+  dailyCap: number;
+}
+
+export type UploadFolder = "thumbnails" | "giveaways" | "events" | "avatars";
+
+export interface PresignResult {
+  uploadUrl: string;
+  publicUrl: string;
+  key: string;
+  expiresIn: number;
+}
+
+export interface PointsUpdatedEvent {
+  balance: number;
+  delta: number;
+  reason: string;
+}
+
+export interface GiveawayDrawnEvent {
+  giveawayId: string;
+  winners: PublicUser[];
+}

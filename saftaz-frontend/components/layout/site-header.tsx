@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutDashboard, LogIn, LogOut, Menu, User as UserIcon } from "lucide-react";
+import { Bell, CalendarCheck, Check, Coins, LayoutDashboard, LogIn, LogOut, Menu, User as UserIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -10,15 +10,47 @@ import { Logo } from "@/components/shared/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
+import { useCheckin } from "@/hooks/use-checkin";
+import { usePoints } from "@/hooks/use-points";
+import { useRealtime } from "@/hooks/use-realtime";
 import { mainNav } from "@/lib/config";
-import { cn } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export function SiteHeader({ live }: { live: boolean }) {
+/** Compact daily check-in entry for the user menu and the mobile drawer. */
+function CheckinMenuItem({ onDone, className }: { onDone?: () => void; className?: string }) {
+  const { status, pending, checkIn } = useCheckin();
+  if (!status) return null;
+  if (status.checkedInToday) {
+    return (
+      <p className={cn("flex items-center gap-2 text-muted", className)}>
+        <Check className="size-4 text-accent" /> Өнөөдөр check-in хийсэн
+      </p>
+    );
+  }
+  return (
+    <button
+      onClick={() => {
+        void checkIn();
+        onDone?.();
+      }}
+      disabled={pending}
+      className={cn("flex w-full items-center gap-2 text-left text-accent hover:bg-white/5 disabled:opacity-60", className)}
+    >
+      <CalendarCheck className="size-4" /> Өдрийн check-in (+{status.reward})
+    </button>
+  );
+}
+
+export function SiteHeader({ live: initialLive }: { live: boolean }) {
   const pathname = usePathname();
+  const rt = useRealtime();
+  const live = rt?.current.live ?? initialLive;
+  const unread = rt?.unread ?? 0;
+  const { balance } = usePoints();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const { user, loading, logout, hasRole } = useAuth();
@@ -72,6 +104,31 @@ export function SiteHeader({ live }: { live: boolean }) {
             </ButtonLink>
           )}
 
+          {user && balance !== null && (
+            <Link
+              href="/profile"
+              className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-sm font-semibold tabular-nums hover:border-accent/60"
+              aria-label={`Миний оноо: ${formatNumber(balance)}`}
+            >
+              <Coins className="size-4 text-accent" /> {formatNumber(balance)}
+            </Link>
+          )}
+
+          {user && (
+            <Link
+              href="/profile#notifications"
+              className="relative inline-flex size-11 items-center justify-center rounded-full text-muted hover:bg-white/5 hover:text-fg"
+              aria-label={unread > 0 ? `Мэдэгдэл, ${unread} уншаагүй` : "Мэдэгдэл"}
+            >
+              <Bell className="size-5" />
+              {unread > 0 && (
+                <span className="absolute right-1.5 top-1.5 flex min-w-4 items-center justify-center rounded-full bg-live px-1 text-[10px] font-bold leading-4 text-white">
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
+            </Link>
+          )}
+
           {user && (
             <div className="relative hidden sm:block" ref={menuRef}>
               <button
@@ -87,6 +144,7 @@ export function SiteHeader({ live }: { live: boolean }) {
                   <Link href="/profile" onClick={() => setMenu(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/5">
                     <UserIcon className="size-4" /> Миний профайл
                   </Link>
+                  <CheckinMenuItem onDone={() => setMenu(false)} className="rounded-lg px-3 py-2 text-sm" />
                   {canAdmin && (
                     <Link href="/admin" onClick={() => setMenu(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-white/5">
                       <LayoutDashboard className="size-4" /> Admin Panel
@@ -108,7 +166,7 @@ export function SiteHeader({ live }: { live: boolean }) {
 
           <button
             onClick={() => setOpen(true)}
-            className="rounded-lg p-2 text-fg hover:bg-white/5 lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-lg text-fg hover:bg-white/5 lg:hidden"
             aria-label="Цэс нээх"
           >
             <Menu className="size-6" />
@@ -140,6 +198,7 @@ export function SiteHeader({ live }: { live: boolean }) {
               <Link href="/profile" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-[var(--radius-control)] px-4 py-3 hover:bg-white/5">
                 <Avatar name={user.username} src={user.avatarUrl} className="size-8" /> {user.username}
               </Link>
+              <CheckinMenuItem onDone={() => setOpen(false)} className="rounded-[var(--radius-control)] px-4 py-3" />
               {canAdmin && (
                 <Link href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-[var(--radius-control)] px-4 py-3 text-muted hover:bg-white/5 hover:text-fg">
                   <LayoutDashboard className="size-5" /> Admin Panel

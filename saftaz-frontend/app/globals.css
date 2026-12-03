@@ -65,12 +65,18 @@ body {
 }
 .animate-live { animation: live-pulse 1.4s ease-in-out infinite; }
 
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-in { animation: toast-in 180ms ease-out; }
+
 .scrollbar-none { scrollbar-width: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-live { animation: none; }
+  .animate-live, .animate-in { animation: none; }
 }
 
 @utility container-x {

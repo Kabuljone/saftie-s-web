@@ -116,3 +116,36 @@ export const categoryLabels = {
   CLIP: "Клип",
   GUIDE: "Заавар",
 } as const;
+
+const pointReasons: Record<string, string> = {
+  daily_checkin: "Өдрийн check-in",
+  watch_live: "LIVE үзсэн",
+  "Welcome bonus": "Шинээр бүртгүүлсний урамшуулал",
+  "Stream watch time": "LIVE үзсэн",
+  "Community event": "Community эвентэд оролцсон",
+  admin_award: "Admin-аас олгосон оноо",
+};
+
+/** Human (Mongolian) label for a point_transactions reason code; unknown reasons are shown as-is. */
+export function pointReasonLabel(reason: string) {
+  if (pointReasons[reason]) return pointReasons[reason];
+  const entry = /^Giveaway entry: (.+)$/.exec(reason);
+  if (entry) return `Giveaway-д оролцсон: ${entry[1]}`;
+  return reason;
+}
+
+/** Calendar day in Asia/Ulaanbaatar (UTC+8, no DST) as YYYY-MM-DD. */
+export function ubDay(t = Date.now()) {
+  return new Date(t + 8 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/** Next Ulaanbaatar midnight as an ISO string. */
+export function nextUbMidnight(t = Date.now()) {
+  const d = new Date(`${ubDay(t)}T00:00:00+08:00`).getTime();
+  return new Date(d + 86_400_000).toISOString();
+}
+
+/** Check-in reward for a given streak length: 50, +10 per consecutive day, max 100. */
+export function checkinReward(streak: number) {
+  return Math.min(100, 50 + 10 * Math.max(0, streak - 1));
+}
