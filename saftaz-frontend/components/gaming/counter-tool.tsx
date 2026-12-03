@@ -15,9 +15,12 @@ const SCORE_HELP = "Score: +2 for each enemy this hero counters, −1.5 for each
 
 const names = (list: Hero[]) => list.map((h) => h.name).join(", ");
 
+/** Date in Ulaanbaatar time (UTC+8, no DST) so the server render and the browser always agree. */
 function formatDate(iso: string) {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? "" : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return "";
+  const d = new Date(t + 8 * 3_600_000);
+  return `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}`;
 }
 
 export function CounterTool({ roster }: { roster: HeroRoster }) {
