@@ -32,8 +32,15 @@ async function withFallback<T>(load: () => Promise<T>, fallback: () => T): Promi
 
 export async function getStreamer(): Promise<Streamer> {
   "use cache";
-  cacheLife("hours");
-  return withFallback(() => apiGet<Streamer>(`/streamers/${siteConfig.streamerSlug}`), () => mock.mockStreamer);
+  try {
+    const streamer = await apiGet<Streamer>(`/streamers/${siteConfig.streamerSlug}`);
+    cacheLife("hours");
+    return streamer;
+  } catch {
+    // Demo fallback (API down, e.g. during `next build`): keep it only briefly.
+    cacheLife("minutes");
+    return mock.mockStreamer;
+  }
 }
 
 export async function getCurrentStream(): Promise<CurrentStream> {
@@ -85,11 +92,14 @@ export async function getVideo(id: string): Promise<Video | null> {
 
 export async function getGameStats(): Promise<GameStat[]> {
   "use cache";
-  cacheLife("hours");
-  return withFallback(
-    () => apiGet<GameStat[]>(`/streamers/${siteConfig.streamerSlug}/game-stats`),
-    () => mock.mockGameStats,
-  );
+  try {
+    const stats = await apiGet<GameStat[]>(`/streamers/${siteConfig.streamerSlug}/game-stats`);
+    cacheLife("hours");
+    return stats;
+  } catch {
+    cacheLife("minutes");
+    return mock.mockGameStats;
+  }
 }
 
 export async function getHeroes(): Promise<Hero[]> {
