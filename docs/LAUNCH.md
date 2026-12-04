@@ -56,6 +56,13 @@ Redirect URLs below assume the API at `https://api.saftaz.mn`.
 1. https://discord.com/developers/applications → **New Application** "SAFTAZ".
 2. **OAuth2**: add redirect `https://api.saftaz.mn/api/v1/auth/callback/discord`; copy **Client ID / Client Secret** → `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET`.
 
+### E-mail (sign-up and login codes)
+E-mail + password accounts need e-mail for the 6-digit codes (sign-up, login from a new device, password reset). Without it, only Google/Discord login is offered.
+1. Pick an e-mail sending service with SMTP, e.g. **Resend** (resend.com, 3 000 e-mails/month free) or **Brevo** (300/day free).
+2. Verify the domain `saftaz.mn` there: it shows DNS records (SPF/DKIM, often DMARC) → add them in Cloudflare DNS (**DNS only**, grey cloud).
+3. Create SMTP credentials → `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM=SAFTAZ <no-reply@saftaz.mn>`.
+4. Test: sign up on the site with your own address; the code should arrive within a minute (check spam the first time).
+
 ### Kick live status
 1. On the Kick account, turn on **two-factor authentication** (required for developer tools).
 2. https://kick.com/settings/developer → **Create app** (redirect URL can be `https://saftaz.mn`; it isn't used for status checks) → `KICK_CLIENT_ID` / `KICK_CLIENT_SECRET`. Channel: `KICK_CHANNEL_SLUG=saftaz`.
@@ -111,6 +118,7 @@ Every push to `main` then runs the tests, and if they pass, pulls, rebuilds, res
 |---|---|---|
 | 1 | Homepage on all devices | Phone, tablet, laptop; no sideways scrolling |
 | 2 | Google / Discord login | New account → username + terms step → profile |
+| 2b | E-mail sign-up | /signup with a new address → code by e-mail → username step → profile. Log in from another browser → asks for a code. 5 min idle → logged-out popup |
 | 3 | LIVE / OFFLINE | Start a Kick or YouTube stream; badge turns LIVE within ~1 min, back to OFFLINE after |
 | 4 | Videos | Real YouTube videos and thumbnails on /videos |
 | 5 | Admin protection | A normal viewer gets "Хандах эрхгүй" on /admin and 403 from `/api/v1/admin/*` |

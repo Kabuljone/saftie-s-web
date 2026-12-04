@@ -329,6 +329,7 @@ export function mockUser(now: number): User {
     avatarUrl: null,
     role: "ADMIN",
     onboarded: true,
+    hasPassword: false,
     createdAt: at(now, -90, 12),
   };
 }
@@ -369,6 +370,7 @@ export function mockAdminDashboard(now: number): AdminDashboard {
       avatarUrl: null,
       role: i === 0 ? "STREAMER" : "VIEWER",
       onboarded: true,
+      hasPassword: false,
       createdAt: at(now, -i, 10 + i),
     })),
   };
@@ -382,6 +384,7 @@ export function mockAdminUsers(now: number): User[] {
     avatarUrl: null,
     role: i === 0 ? "ADMIN" : i === 1 ? "STREAMER" : "VIEWER",
     onboarded: true,
+    hasPassword: false,
     createdAt: at(now, -i * 4, 12),
   }));
 }

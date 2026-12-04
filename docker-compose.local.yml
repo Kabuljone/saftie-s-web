@@ -28,8 +28,22 @@ x-backend-env: &backend-env
   YOUTUBE_CHANNEL_ID: UCq893wRYZjtutVgpcAN0EKg   # real Saftaz channel: videos import from its public feed
   KICK_CHANNEL_SLUG: saftaz
   VIDEO_IMPORT_ENABLED: "true"
+  # E-mail codes (sign-up, new device, password reset) go to Mailpit: open http://localhost:8125
+  SMTP_HOST: mailpit
+  SMTP_PORT: 1025
+  SMTP_SECURE: "false"
+  MAIL_FROM: SAFTAZ <no-reply@saftaz.mn>
+  SESSION_IDLE_SECONDS: 300
+  MAIN_LOG_RETENTION_DAYS: 90
 
 services:
+  # Local inbox: catches every e-mail the site sends (nothing leaves this laptop).
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "${SAFTAZ_BIND:-127.0.0.1}:8125:8025"
+    restart: unless-stopped
+
   postgres:
     image: postgres:16-alpine
     environment:

@@ -4,13 +4,16 @@ import { FlaskConical, Loader2, ShieldCheck, Terminal } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { LogoMark } from "@/components/shared/logo";
 import { SocialIcon } from "@/components/shared/social-icon";
 import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/input";
 import { useAuth } from "@/hooks/use-auth";
 import { siteConfig } from "@/lib/config";
-import { ApiError, ApiUnavailableError, authUrl } from "@/services/api";
-import { devLogin, fetchLoginProviders } from "@/services/client";
+import { ApiError, ApiUnavailableError, authUrl, errorMessage } from "@/services/api";
+import { devLogin, fetchLoginProviders, login, verifyOtp } from "@/services/client";
+import type { LoginProviders, OtpChallenge } from "@/types";
+import { AuthCard, EMAIL_RE, FormError, OrDivider, PasswordInput, useRedirectWhenSignedIn } from "./auth-card";
+import { OtpStep } from "./otp-step";
 
 function GoogleIcon() {
   return (
@@ -80,53 +83,145 @@ function DevLoginBox() {
 }
 
 export function LoginPanel() {
-  const { user, apiDown, startDemo, loading, needsOnboarding } = useAuth();
-  const router = useRouter();
+  const { apiDown, startDemo, loading, refresh } = useAuth();
   const params = useSearchParams();
   const error = params.get("error");
-  // null = still checking (or API down): show both buttons as before.
-  const [providers, setProviders] = useState<{ google: boolean; discord: boolean } | null>(null);
+  const { next, setTarget } = useRedirectWhenSignedIn();
+  // null = still checking (or API down): show every option.
+  const [providers, setProviders] = useState<LoginProviders | null>(null);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [pending, setPending] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [challenge, setChallenge] = useState<OtpChallenge | null>(null);
 
   useEffect(() => {
     fetchLoginProviders().then(setProviders, () => setProviders(null));
   }, []);
 
-  useEffect(() => {
-    if (user) router.replace(needsOnboarding ? "/welcome" : "/profile");
-  }, [user, needsOnboarding, router]);
+  const showPassword = providers?.password ?? true;
+  const showGoogle = providers?.google ?? true;
+  const showDiscord = providers?.discord ?? true;
+  const nothing = providers && !providers.google && !providers.discord && !providers.password;
+  const signupHref = `/signup${next !== "/profile" ? `?next=${encodeURIComponent(next)}` : ""}`;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const mail = email.trim();
+    if (!EMAIL_RE.test(mail)) return setFormError("Зөв и-мэйл хаяг оруулна уу.");
+    if (!password) return setFormError("Нууц үгээ оруулна уу.");
+    setPending(true);
+    setFormError(null);
+    try {
+      const r = await login(mail, password, next);
+      if (r.otpRequired) {
+        setChallenge(r);
+        setPending(false);
+      } else {
+        setTarget(r.next);
+        await refresh(); // the redirect effect takes it from here
+      }
+    } catch (err) {
+      setFormError(errorMessage(err));
+      setPending(false);
+    }
+  }
+
+  if (challenge) {
+    return (
+      <AuthCard title="Шинэ төхөөрөмж">
+        <OtpStep
+          challenge={challenge}
+          title="Шинэ төхөөрөмж илэрлээ"
+          description="Аюулгүй байдлын үүднээс энэ төхөөрөмжийг баталгаажуулна. Илгээсэн 6 оронтой кодыг оруулна уу:"
+          onSubmit={async (id, code) => {
+            setTarget((await verifyOtp(id, code, next)).next);
+            await refresh();
+          }}
+          onBack={() => {
+            setChallenge(null);
+            setPassword("");
+          }}
+        />
+      </AuthCard>
+    );
+  }
 
   return (
-    <div className="w-full max-w-md rounded-[24px] border border-border bg-surface/90 p-6 shadow-2xl backdrop-blur sm:p-8">
-      <LogoMark className="mx-auto size-14" />
-      <h1 className="mt-5 text-center font-display text-2xl font-bold">Нэвтрэх / Бүртгүүлэх</h1>
-      <p className="mt-2 text-center text-sm text-muted">Анх удаа нэвтрэхэд бүртгэл автоматаар үүснэ. Оноо цуглуулж, giveaway-д оролцоорой.</p>
+    <AuthCard title="Нэвтрэх" subtitle="Оноо цуглуулж, giveaway-д оролцоход нэвтэрнэ үү.">
+      {error && <div className="mt-5"><FormError>{errors[error] ?? "Алдаа гарлаа."}</FormError></div>}
 
-      {error && <p className="mt-5 rounded-[var(--radius-control)] bg-live/10 px-4 py-3 text-sm text-live ring-1 ring-live/30">{errors[error] ?? "Алдаа гарлаа."}</p>}
-
-      {providers && !providers.google && !providers.discord && (
+      {nothing && (
         <p className="mt-5 rounded-[var(--radius-control)] bg-warning/10 px-4 py-3 text-sm text-warning ring-1 ring-warning/30">
-          Google / Discord нэвтрэлт удахгүй нээгдэнэ.
+          Нэвтрэлт удахгүй нээгдэнэ.
         </p>
       )}
 
-      <div className="mt-7 space-y-3">
-        {(providers?.google ?? true) && (
-          <a
-            href={authUrl("google")}
-            className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] bg-white font-semibold text-[#1f1f1f] transition-opacity hover:opacity-90"
-          >
-            <GoogleIcon /> Google-ээр нэвтрэх
-          </a>
-        )}
-        {(providers?.discord ?? true) && (
-          <a
-            href={authUrl("discord")}
-            className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] bg-[#5865F2] font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            <SocialIcon platform="discord" /> Discord-оор нэвтрэх
-          </a>
-        )}
-      </div>
+      {showPassword && (
+        <form onSubmit={submit} className="mt-7 space-y-4" noValidate>
+          <div>
+            <Label htmlFor="login-email">И-мэйл</Label>
+            <Input
+              id="login-email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@gmail.com"
+              className="text-base sm:text-sm"
+              required
+            />
+          </div>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <Label htmlFor="login-password" className="mb-0">Нууц үг</Label>
+              <Link
+                href={`/forgot-password${next !== "/profile" ? `?next=${encodeURIComponent(next)}` : ""}`}
+                className="text-xs font-medium text-accent hover:underline"
+              >
+                Нууц үгээ мартсан?
+              </Link>
+            </div>
+            <PasswordInput id="login-password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </div>
+          <FormError>{formError}</FormError>
+          <Button type="submit" size="lg" className="w-full" disabled={pending}>
+            {pending && <Loader2 className="animate-spin" />} Нэвтрэх
+          </Button>
+          <p className="text-center text-sm text-muted">
+            Бүртгэлгүй юу?{" "}
+            <Link href={signupHref} className="font-semibold text-accent hover:underline">Бүртгүүлэх</Link>
+          </p>
+        </form>
+      )}
+
+      {(showGoogle || showDiscord) && (
+        <>
+          {showPassword ? <OrDivider /> : <div className="mt-7" />}
+          <div className="space-y-3">
+            {showGoogle && (
+              <a
+                href={authUrl("google")}
+                className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] bg-white font-semibold text-[#1f1f1f] transition-opacity hover:opacity-90"
+              >
+                <GoogleIcon /> Google-ээр нэвтрэх
+              </a>
+            )}
+            {showDiscord && (
+              <a
+                href={authUrl("discord")}
+                className="flex h-12 w-full items-center justify-center gap-3 rounded-[var(--radius-control)] bg-[#5865F2] font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                <SocialIcon platform="discord" /> Discord-оор нэвтрэх
+              </a>
+            )}
+          </div>
+        </>
+      )}
 
       {siteConfig.devLogin && <DevLoginBox />}
 
@@ -142,14 +237,20 @@ export function LoginPanel() {
         </div>
       )}
 
-      <p className="mt-6 flex items-start gap-2 text-xs text-muted">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" />
-        <span>
-          Бид таны нууц үгийг хадгалдаггүй. Нэвтрэлт Google / Discord OAuth 2.0-ээр хийгдэнэ. Нэвтэрснээр та{" "}
-          <Link href="/terms" className="text-fg underline underline-offset-2 hover:text-accent">Үйлчилгээний нөхцөл</Link>,{" "}
-          <Link href="/privacy" className="text-fg underline underline-offset-2 hover:text-accent">Нууцлалын бодлого</Link>-той танилцана.
-        </span>
-      </p>
-    </div>
+      <PrivacyNote />
+    </AuthCard>
+  );
+}
+
+export function PrivacyNote() {
+  return (
+    <p className="mt-6 flex items-start gap-2 text-xs text-muted">
+      <ShieldCheck className="mt-0.5 size-4 shrink-0 text-accent" />
+      <span>
+        Нууц үгийг зөвхөн Argon2 hash хэлбэрээр хадгална. Google / Discord нэвтрэлт OAuth 2.0-ээр хийгдэнэ. Нэвтэрснээр та{" "}
+        <Link href="/terms" className="text-fg underline underline-offset-2 hover:text-accent">Үйлчилгээний нөхцөл</Link>,{" "}
+        <Link href="/privacy" className="text-fg underline underline-offset-2 hover:text-accent">Нууцлалын бодлого</Link>-той танилцана.
+      </span>
+    </p>
   );
 }

@@ -17,6 +17,8 @@ import { GiveawaysModule } from './giveaways/giveaways.module';
 import { HealthModule } from './health/health.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { LeaderboardModule } from './leaderboard/leaderboard.module';
+import { MailModule } from './mail/mail.module';
+import { MainLogModule } from './main-log/main-log.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { StreamersModule } from './streamers/streamers.module';
@@ -31,6 +33,8 @@ import { VideosModule } from './videos/videos.module';
     ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60_000, limit: 120 }] }),
     PrismaModule,
     CommonModule,
+    MailModule,
+    MainLogModule,
     AuthModule,
     UsersModule,
     NotificationsModule,

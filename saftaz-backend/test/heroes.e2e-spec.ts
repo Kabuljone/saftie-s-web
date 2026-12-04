@@ -23,7 +23,7 @@ describe('MLBB heroes (e2e)', () => {
   const users: User[] = [];
 
   const http = () => request(app.getHttpServer());
-  const bearer = async (u: User) => `Bearer ${(await tokens.issue(u.id, u.role)).accessToken}`;
+  const bearer = async (u: User) => `Bearer ${(await tokens.issue(u.id, u.role, { method: 'dev' })).accessToken}`;
   const makeUser = async (name: string, role: Role) => {
     const u = await prisma.user.create({ data: { email: `e2e-heroes-${name}-${run}@example.mn`, username: `h${name}${run}`.slice(0, 20), role, onboarded: true } });
     users.push(u);

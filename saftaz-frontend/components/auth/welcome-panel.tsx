@@ -71,7 +71,7 @@ export function WelcomePanel() {
     return (
       <div className="w-full max-w-md rounded-[24px] border border-border bg-surface/90 p-8 text-center">
         <h1 className="font-display text-2xl font-bold">Эхлээд нэвтэрнэ үү</h1>
-        <p className="mt-2 text-sm text-muted">Бүртгүүлэхийн тулд Google эсвэл Discord-оор нэвтэрнэ.</p>
+        <p className="mt-2 text-sm text-muted">Бүртгүүлэхийн тулд и-мэйл хаягаараа эсвэл Google / Discord-оор нэвтэрнэ.</p>
         <ButtonLink href="/login" className="mt-6">Нэвтрэх / Бүртгүүлэх</ButtonLink>
       </div>
     );

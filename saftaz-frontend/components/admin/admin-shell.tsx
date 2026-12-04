@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, Film, Gift, LayoutDashboard, CalendarDays, Radio, Users } from "lucide-react";
+import { ClipboardList, Film, Gift, LayoutDashboard, CalendarDays, Radio, ScrollText, Users } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -9,6 +9,7 @@ import { ChannelsTab } from "./channels-tab";
 import { DashboardTab } from "./dashboard-tab";
 import { EventsTab } from "./events-tab";
 import { GiveawaysTab } from "./giveaways-tab";
+import { MainLogTab } from "./main-log-tab";
 import { UsersTab } from "./users-tab";
 import { VideosTab } from "./videos-tab";
 
@@ -20,6 +21,7 @@ const tabs = [
   { id: "events", label: "Эвент", icon: CalendarDays, adminOnly: false },
   { id: "users", label: "Хэрэглэгчид", icon: Users, adminOnly: true },
   { id: "audit", label: "Audit log", icon: ClipboardList, adminOnly: true },
+  { id: "mainlog", label: "Main log", icon: ScrollText, adminOnly: true },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -69,6 +71,7 @@ export function AdminShell() {
           {tab === "events" && <EventsTab />}
           {tab === "users" && isAdmin && <UsersTab />}
           {tab === "audit" && isAdmin && <AuditTab />}
+          {tab === "mainlog" && isAdmin && <MainLogTab />}
         </div>
       </div>
     </div>

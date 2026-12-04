@@ -5,10 +5,13 @@ import { JwtModule } from '@nestjs/jwt';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { CommunityModule } from '../community/community.module';
 import { UsersModule } from '../users/users.module';
+import { AccountController } from './account.controller';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { OAuthService } from './oauth.service';
+import { OtpService } from './otp.service';
+import { PasswordService } from './password.service';
 import { TokenService } from './token.service';
 
 @Module({
@@ -25,11 +28,13 @@ import { TokenService } from './token.service';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, AccountController],
   providers: [
     AuthService,
     OAuthService,
     TokenService,
+    PasswordService,
+    OtpService,
     // Order matters: authenticate first, then enforce roles.
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },

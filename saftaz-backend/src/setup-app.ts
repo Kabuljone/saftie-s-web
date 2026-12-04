@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { MainLogService } from './main-log/main-log.service';
 import { trustProxySetting } from './common/utils/request.util';
 
 export const API_PREFIX = 'api/v1';
@@ -16,6 +17,8 @@ export function setupApp(app: INestApplication): void {
   express.disable('x-powered-by');
 
   app.setGlobalPrefix(API_PREFIX);
+  // First middleware: every request and its response go to the main_logs table (secrets redacted).
+  app.use(app.get(MainLogService).middleware());
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },

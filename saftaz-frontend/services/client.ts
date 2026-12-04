@@ -3,7 +3,13 @@
 import * as demoPoints from "@/lib/demo-points";
 import * as mock from "@/lib/mock-data";
 import type {
+  ActivityResult,
   AdminDashboard,
+  AuthResult,
+  LoginProviders,
+  LoginResult,
+  MainLog,
+  OtpChallenge,
   AppNotification,
   AuditLog,
   CheckinResult,
@@ -51,8 +57,29 @@ async function orDemo<T>(demo: boolean, load: () => Promise<T>, fallback: () => 
 export const fetchMe = () => apiGet<User>("/auth/me");
 export const logout = () => apiRequest<null>("/auth/logout", { method: "POST" });
 export const refreshSession = () => apiRequest<null>("/auth/refresh", { method: "POST" });
-/** Which social logins the server has credentials for. */
-export const fetchLoginProviders = () => apiGet<{ google: boolean; discord: boolean }>("/auth/providers");
+/** Which login methods work on this server. A missing `password` (older API) means off. */
+export const fetchLoginProviders = async (): Promise<LoginProviders> => {
+  const p = await apiGet<Partial<LoginProviders>>("/auth/providers");
+  return { google: !!p?.google, discord: !!p?.discord, password: p?.password ?? false };
+};
+
+// ---- E-mail + password (Phase 4) ----
+export const signup = (email: string, password: string) =>
+  apiRequest<OtpChallenge>("/auth/signup", { method: "POST", body: { email, password } }).then((r) => r.data);
+export const login = (email: string, password: string, next?: string) =>
+  apiRequest<LoginResult>("/auth/login", { method: "POST", body: { email, password, next } }).then((r) => r.data);
+export const verifyOtp = (challengeId: string, code: string, next?: string) =>
+  apiRequest<AuthResult>("/auth/otp/verify", { method: "POST", body: { challengeId, code, next } }).then((r) => r.data);
+export const resendOtp = (challengeId: string) =>
+  apiRequest<OtpChallenge>("/auth/otp/resend", { method: "POST", body: { challengeId } }).then((r) => r.data);
+export const forgotPassword = (email: string) =>
+  apiRequest<OtpChallenge>("/auth/password/forgot", { method: "POST", body: { email } }).then((r) => r.data);
+export const resetPassword = (challengeId: string, code: string, password: string, next?: string) =>
+  apiRequest<AuthResult>("/auth/password/reset", { method: "POST", body: { challengeId, code, password, next } }).then((r) => r.data);
+/** Tells the API the user is active (keeps the session from idling out). */
+export const pingActivity = () => apiRequest<ActivityResult>("/auth/activity", { method: "POST" }).then((r) => r.data);
+export const changePassword = (newPassword: string, currentPassword?: string) =>
+  apiRequest<null>("/users/me/password", { method: "POST", body: { newPassword, ...(currentPassword ? { currentPassword } : {}) } });
 /** Local development login (backend: NODE_ENV != production && DEV_LOGIN_ENABLED=true). */
 export const devLogin = (email: string, username: string) =>
   apiRequest<{ user: User }>("/auth/dev-login", { method: "POST", body: { email, username } });
@@ -159,6 +186,24 @@ export const fetchAdminUsers = (q: string, demo: boolean) =>
 
 export const updateUserRole = (id: string, role: Role) =>
   apiRequest<User>(`/admin/users/${id}/role`, { method: "PATCH", body: { role } });
+
+export interface MainLogQuery {
+  page: number;
+  limit: number;
+  method?: string;
+  /** e.g. 401 or 4xx */
+  status?: string;
+  /** path contains */
+  path?: string;
+  userId?: string;
+}
+
+export const fetchMainLogs = (q: MainLogQuery, demo: boolean) =>
+  orDemo<Paginated<MainLog>>(
+    demo,
+    () => apiGetPage<MainLog>("/admin/main-logs", { ...q }),
+    () => paginate<MainLog>([], q.page, q.limit),
+  );
 
 export const fetchAuditLogs = (demo: boolean) =>
   orDemo<AuditLog[]>(

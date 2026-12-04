@@ -22,7 +22,32 @@ const codeMessages: Record<string, string> = {
   ALREADY_ONBOARDED: "Бүртгэл аль хэдийн дууссан байна.",
   LAST_ADMIN: "Та сүүлчийн admin тул бүртгэлээ устгах боломжгүй. Эхлээд өөр хүнд admin эрх өгнө үү.",
   ONBOARDING_REQUIRED: "Эхлээд бүртгэлээ дуусгана уу.",
+  EMAIL_TAKEN: "Энэ и-мэйлээр бүртгэл аль хэдийн үүссэн байна. Нэвтэрнэ үү.",
+  INVALID_CREDENTIALS: "И-мэйл эсвэл нууц үг буруу байна.",
+  PASSWORD_WEAK: "Нууц үг 8–128 тэмдэгт байх ба и-мэйлтэй ижил байж болохгүй.",
+  ACCOUNT_LOCKED: "Олон удаа буруу оролдсон тул бүртгэл түр түгжигдлээ. 15 минутын дараа дахин оролдоно уу.",
+  OTP_INVALID: "Код буруу байна.",
+  OTP_EXPIRED: "Кодын хугацаа дууссан байна. Шинэ код авна уу.",
+  OTP_TOO_MANY_ATTEMPTS: "Хэт олон удаа буруу код оруулсан. Эхнээс нь дахин оролдоно уу.",
+  OTP_RESEND_TOO_SOON: "Шинэ код авахын өмнө түр хүлээнэ үү.",
+  EMAIL_UNAVAILABLE: "И-мэйл илгээх үйлчилгээ одоогоор ажиллахгүй байна. Google эсвэл Discord-оор нэвтэрнэ үү.",
+  SESSION_EXPIRED: "Таны нэвтрэлт дууссан байна. Дахин нэвтэрнэ үү.",
+  OTP_DEVICE_MISMATCH: "Кодыг эхлүүлсэн төхөөрөмж дээрээ оруулна уу.",
+  ACCOUNT_SUSPENDED: "Таны бүртгэл түр хаагдсан байна.",
 };
+
+/** Fired when any API call answers 401 SESSION_EXPIRED (idle timeout / session ended on the server). */
+type SessionExpiredListener = () => void;
+const sessionExpiredListeners = new Set<SessionExpiredListener>();
+
+export function onSessionExpired(listener: SessionExpiredListener) {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
+export const isSessionExpired = (err: unknown) => err instanceof ApiError && err.code === "SESSION_EXPIRED";
 
 /** Mongolian, user-facing message for any error thrown by the API helpers. */
 export function errorMessage(err: unknown, fallback = "Алдаа гарлаа. Дахин оролдоно уу.") {
@@ -95,6 +120,9 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
     // A gateway error without our JSON envelope means the API itself is down;
     // a 502–504 that carries the envelope is a real answer from the API (e.g. 503 "R2 not configured").
     if (res.status >= 502 && res.status <= 504 && !json) throw new ApiUnavailableError(res.status);
+    if (res.status === 401 && json?.code === "SESSION_EXPIRED" && typeof window !== "undefined") {
+      sessionExpiredListeners.forEach((l) => l());
+    }
     throw new ApiError(json?.message ?? res.statusText ?? "Алдаа гарлаа", res.status, json?.errors, json?.code);
   }
   return json;

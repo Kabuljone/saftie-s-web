@@ -9,6 +9,8 @@ export interface User {
   role: Role;
   /** False until the viewer picks a username and accepts the terms on /welcome. */
   onboarded: boolean;
+  /** True when the account can sign in with e-mail + password. */
+  hasPassword: boolean;
   createdAt: string;
 }
 
@@ -207,6 +209,62 @@ export interface AdminDashboard {
   totalPoints: number;
   live: boolean;
   recentSignups: User[];
+}
+
+export type OtpPurpose = "SIGNUP" | "LOGIN_DEVICE" | "PASSWORD_RESET";
+
+/** An e-mailed 6-digit code waiting to be entered. */
+export interface OtpChallenge {
+  challengeId: string;
+  /** Masked, e.g. s***z@gmail.com */
+  email: string;
+  purpose: OtpPurpose;
+  /** Seconds until the code expires. */
+  expiresIn: number;
+  /** Seconds until "resend" is allowed. */
+  resendIn: number;
+}
+
+export interface AuthResult {
+  user: User;
+  /** Where to go next: /welcome when not onboarded, else the requested path or /profile. */
+  next: string;
+}
+
+export type LoginResult = ({ otpRequired: false } & AuthResult) | ({ otpRequired: true } & OtpChallenge);
+
+export interface LoginProviders {
+  google: boolean;
+  discord: boolean;
+  /** E-mail + password (the server can send e-mail). */
+  password: boolean;
+}
+
+export interface ActivityResult {
+  /** Idle timeout in seconds. */
+  idleTimeout: number;
+  expiresAt: string;
+}
+
+/** One API request + response from the `main_logs` table (ADMIN). */
+export interface MainLog {
+  id: string;
+  requestId: string;
+  method: string;
+  path: string;
+  query: unknown;
+  statusCode: number;
+  durationMs: number;
+  userId: string | null;
+  username: string | null;
+  sessionId: string | null;
+  ip: string | null;
+  userAgent: string | null;
+  requestHeaders: unknown;
+  requestBody: unknown;
+  responseBody: unknown;
+  errorCode: string | null;
+  createdAt: string;
 }
 
 export interface AuditLog {

@@ -58,11 +58,12 @@ export class RealtimeGateway implements OnGatewayConnection {
 
   constructor(private readonly tokens: TokenService) {}
 
-  handleConnection(client: Socket): void {
+  async handleConnection(client: Socket): Promise<void> {
     const auth = client.handshake.auth as { token?: string } | undefined;
     const token = auth?.token || readCookie(client.handshake.headers.cookie, ACCESS_COOKIE);
     const payload = token ? this.tokens.verifyAccess(token) : null;
-    if (payload) void client.join(`user:${payload.sub}`);
+    // Private events only for an active (not idle / revoked) session.
+    if (payload && (await this.tokens.isActive(payload))) await client.join(`user:${payload.sub}`);
   }
 
   emitStreamStatus(state: CurrentStreamState): void {

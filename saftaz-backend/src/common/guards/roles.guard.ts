@@ -21,8 +21,13 @@ export class RolesGuard implements CanActivate {
     const authRequired = this.reflector.getAllAndOverride<boolean | undefined>(AUTH_REQUIRED_KEY, targets) || onboardedRequired;
     if (!roles?.length && !authRequired) return true;
 
-    const user = ctx.switchToHttp().getRequest<AuthedRequest>().user;
-    if (!user) throw new UnauthorizedException('Authentication required');
+    const req = ctx.switchToHttp().getRequest<AuthedRequest>();
+    const user = req.user;
+    if (!user) {
+      throw new UnauthorizedException(
+        req.authError === 'SESSION_EXPIRED' ? { message: 'Your session ended. Please sign in again.', code: 'SESSION_EXPIRED' } : 'Authentication required',
+      );
+    }
     if (roles?.length && !roles.includes(user.role)) {
       throw new ForbiddenException('You do not have permission to perform this action');
     }

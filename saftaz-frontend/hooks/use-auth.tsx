@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { IdleLogout } from "@/components/auth/idle-logout";
 import { siteConfig } from "@/lib/config";
 import { mockUser } from "@/lib/mock-data";
 import { ApiError, ApiUnavailableError } from "@/services/api";
@@ -101,7 +102,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [user, loading, apiDown, demo, refresh, logout, startDemo],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <IdleLogout user={user} demo={demo} setUser={setUser} />
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
@@ -113,7 +119,7 @@ export function useAuth() {
 /** Same-site relative path only (prevents open redirects via ?next=). */
 export function safeNext(next: string | null | undefined, fallback = "/profile") {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
-  if (next.startsWith("/welcome") || next.startsWith("/login")) return fallback;
+  if (/^\/(welcome|login|signup|forgot-password)(?:[/?#]|$)/.test(next)) return fallback;
   return next;
 }
 

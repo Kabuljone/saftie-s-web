@@ -6,6 +6,7 @@ import { LiveBadge } from "@/components/shared/live-badge";
 import { SocialIcon, socialLabels } from "@/components/shared/social-icon";
 import { Thumbnail } from "@/components/shared/thumbnail";
 import { useHostname } from "@/components/video/video-player-modal";
+import { useKeepAlive } from "@/hooks/use-keep-alive";
 import { useCurrentStream } from "@/hooks/use-realtime";
 import { siteConfig } from "@/lib/config";
 import { cn, formatNumber } from "@/lib/utils";
@@ -66,6 +67,8 @@ export function LivePlayer({
   const stream = current.platforms[platform] ?? (current.live ? current.stream : null);
   const live = isLive(platform) || (current.live && current.stream?.platform === platform);
   const src = live ? embedSrc(platform, current, ids, host) : null;
+  // Watching the stream counts as activity for the 5-minute inactivity logout.
+  useKeepAlive(playing && !!src);
 
   return (
     <div className={cn("overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface", className)}>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { usePoints } from "@/hooks/use-points";
+import { useKeepAlive } from "@/hooks/use-keep-alive";
 import { useCurrentStream } from "@/hooks/use-realtime";
 import { WATCH_DAILY_CAP } from "@/lib/demo-points";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,8 @@ export function WatchPoints({ initial, className }: { initial: CurrentStream; cl
   }, [streamId]);
 
   const active = !!user && !needsOnboarding && !loading && !!streamId && visible && !stopped;
+  // An open, visible LIVE page that is earning watch points counts as activity (no idle logout).
+  useKeepAlive(active);
 
   useEffect(() => {
     if (!active || !streamId) return;

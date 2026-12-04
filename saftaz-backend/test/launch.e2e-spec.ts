@@ -26,7 +26,7 @@ describe('Production launch features (e2e)', () => {
   const createdUserIds: string[] = [];
 
   const http = () => request(app.getHttpServer());
-  const bearer = async (u: User) => `Bearer ${(await tokens.issue(u.id, u.role)).accessToken}`;
+  const bearer = async (u: User) => `Bearer ${(await tokens.issue(u.id, u.role, { method: 'dev' })).accessToken}`;
   const makeUser = async (name: string, data: Partial<User> = {}) => {
     const u = await prisma.user.create({
       data: { email: `e2e-launch-${name}-${run}@example.mn`, username: `l${name}${run}`.slice(0, 20), onboarded: true, ...data },

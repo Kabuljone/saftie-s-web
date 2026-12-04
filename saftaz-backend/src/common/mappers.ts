@@ -27,6 +27,7 @@ export const toUser = (u: User) => ({
   avatarUrl: u.avatarUrl,
   role: u.role,
   onboarded: u.onboarded,
+  hasPassword: !!u.passwordHash,
   createdAt: u.createdAt.toISOString(),
 });
 

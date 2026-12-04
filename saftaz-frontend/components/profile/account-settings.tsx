@@ -12,8 +12,9 @@ import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/use-auth";
 import { errorMessage } from "@/services/api";
 import { deleteMe, updateMe } from "@/services/client";
+import { PasswordSettings } from "./password-settings";
 
-/** Profile → account: change username, delete account. */
+/** Profile → account: change username, password, delete account. */
 export function AccountSettings() {
   const { user, demo, setUser, logout } = useAuth();
   const { show } = useToast();
@@ -105,6 +106,8 @@ export function AccountSettings() {
             </Button>
           </div>
         )}
+
+        <PasswordSettings />
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           <div className="max-w-md">

@@ -155,6 +155,9 @@ export class UsersService {
       }
       await tx.socialAccount.deleteMany({ where: { userId } });
       await tx.refreshToken.deleteMany({ where: { userId } });
+      await tx.session.deleteMany({ where: { userId } });
+      await tx.trustedDevice.deleteMany({ where: { userId } });
+      await tx.emailOtp.deleteMany({ where: { userId } });
       await tx.notification.deleteMany({ where: { userId } });
       await tx.streamerMember.deleteMany({ where: { userId } });
       await tx.point.deleteMany({ where: { userId } });
@@ -169,6 +172,7 @@ export class UsersService {
           role: Role.VIEWER,
           isBanned: true,
           onboarded: false,
+          passwordHash: null,
           deletedAt: new Date(),
         },
       });
