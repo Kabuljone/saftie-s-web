@@ -38,21 +38,28 @@ if ($Lan) {
   Remove-Item Env:SAFTAZ_BIND, Env:SAFTAZ_WEB_URL, Env:SAFTAZ_API_ORIGIN -ErrorAction SilentlyContinue
 }
 
+# True when the Docker engine answers. Windows PowerShell 5.1 turns a native command's stderr into an
+# error, which "Stop" would make fatal, so the check runs with errors allowed.
+function Test-DockerEngine {
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try { & docker info *> $null; return ($LASTEXITCODE -eq 0) }
+  catch { return $false }
+  finally { $ErrorActionPreference = $previous }
+}
+
 # Start Docker Desktop if the engine is not running yet.
-& docker info *> $null
-if ($LASTEXITCODE -ne 0) {
+if (-not (Test-DockerEngine)) {
   $desktop = "C:\Program Files\Docker\Docker\Docker Desktop.exe"
   if (Test-Path $desktop) {
     Write-Host "Docker Desktop-ийг асааж байна..." -ForegroundColor Cyan
     Start-Process $desktop
     for ($i = 0; $i -lt 60; $i++) {
       Start-Sleep -Seconds 3
-      & docker info *> $null
-      if ($LASTEXITCODE -eq 0) { break }
+      if (Test-DockerEngine) { break }
     }
   }
-  & docker info *> $null
-  if ($LASTEXITCODE -ne 0) {
+  if (-not (Test-DockerEngine)) {
     Write-Host "Docker Desktop ажиллахгүй байна. Docker Desktop-оо нээгээд дахин оролдоно уу." -ForegroundColor Red
     exit 1
   }
