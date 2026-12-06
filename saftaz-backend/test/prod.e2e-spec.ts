@@ -21,6 +21,12 @@ describe('Production mode (e2e)', () => {
       STREAM_SYNC_ENABLED: 'false',
       VIDEO_IMPORT_ENABLED: 'false',
       TRUST_PROXY: '1',
+      // Production requires a strong secret; use a test-only one when the local/CI value is shorter.
+      JWT_SECRET:
+        (process.env.JWT_SECRET ?? '').length >= 32
+          ? process.env.JWT_SECRET
+          : 'prod-e2e-test-only-jwt-secret-0123456789abcdef',
+      ENCRYPTION_KEY: process.env.ENCRYPTION_KEY || 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
     });
     const { AppModule } = await import('../src/app.module');
     const { setupApp } = await import('../src/setup-app');

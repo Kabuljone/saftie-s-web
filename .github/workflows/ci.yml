@@ -29,7 +29,7 @@ jobs:
           --health-interval 10s --health-timeout 5s --health-retries 5
     env:
       DATABASE_URL: postgresql://saftaz:saftaz@localhost:5432/saftaz_test?schema=public
-      JWT_SECRET: ci-jwt-secret
+      JWT_SECRET: ci-jwt-secret-for-tests-only-0123456789abcdef
       ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
       FRONTEND_URL: http://localhost:3000
     steps:
